@@ -277,6 +277,8 @@ Requirements:
 });
 
 app.post(["/chat", "/ask", "/api/chat"], async (req, res) => {
+  const requestStartedAt = Date.now();
+  console.info("[JARVIS_CHAT] request_received");
   const clean = items => items
     .filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim())
     .slice(-10)
@@ -308,8 +310,10 @@ app.post(["/chat", "/ask", "/api/chat"], async (req, res) => {
       [{ role: "system", content: system }, ...messages],
       { maxTokens: 900, temperature: 0.4, tools: [{ type: "browser_search" }], timeout: 60000 }
     );
+    console.info("[JARVIS_CHAT] response_sent", { durationMs: Date.now() - requestStartedAt });
     return res.json({ ok: true, reply, answer: reply });
   } catch (error) {
+    console.error("[JARVIS_CHAT] request_failed", { durationMs: Date.now() - requestStartedAt, name: error.name, status: error.status || 502 });
     return sendApiError(res, error, "پاسخی دریافت نشد. دوباره امتحان کن.");
   }
 });
