@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><radialGradient id="g"><stop stop-color="#fff2c8"/><stop offset=".18" stop-color="#f3bd58"/><stop offset=".42" stop-color="#c63a32"/><stop offset="1" stop-color="#170d11"/></radialGradient></defs><rect width="256" height="256" rx="56" fill="#090a0d"/><circle cx="128" cy="128" r="91" fill="url(#g)" stroke="#f0bd58" stroke-width="7"/><circle cx="128" cy="128" r="68" fill="none" stroke="#ffe2a0" stroke-width="5" stroke-dasharray="15 8"/><path d="M128 72 159 116 148 172 108 172 97 116Z" fill="#fff0c1" stroke="#8c2429" stroke-width="8"/><circle cx="128" cy="128" r="18" fill="#fff9e8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+<defs>
+ <radialGradient id="core"><stop stop-color="#f4ffff"/><stop offset=".12" stop-color="#9bf2ff"/><stop offset=".38" stop-color="#22c8f0"/><stop offset=".72" stop-color="#0b527a"/><stop offset="1" stop-color="#07111b"/></radialGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5f7ff"/><stop offset=".5" stop-color="#2996c4"/><stop offset="1" stop-color="#d8b576"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="256" height="256" rx="56" fill="#050a12"/>
+<circle cx="128" cy="128" r="103" fill="#081725" stroke="#1b526c" stroke-width="2"/>
+<circle cx="128" cy="128" r="91" fill="none" stroke="url(#rim)" stroke-width="5" stroke-dasharray="34 9 7 9"/>
+<circle cx="128" cy="128" r="76" fill="none" stroke="#4edcf5" stroke-width="2" stroke-dasharray="4 9" filter="url(#glow)"/>
+<circle cx="128" cy="128" r="61" fill="none" stroke="#b3ecf5" stroke-opacity=".72" stroke-width="7" stroke-dasharray="19 8"/>
+<circle cx="128" cy="128" r="43" fill="url(#core)" stroke="#b8f8ff" stroke-width="3" filter="url(#glow)"/>
+<path d="M128 92 151 119 143 162 113 162 105 119Z" fill="#eaffff" stroke="#4edaf5" stroke-width="3"/>
+<circle cx="128" cy="128" r="12" fill="#fff" filter="url(#glow)"/>
+<path d="M128 14v20M128 222v20M14 128h20M222 128h20" stroke="#d7bd88" stroke-width="4" stroke-linecap="round"/>
+</svg>
