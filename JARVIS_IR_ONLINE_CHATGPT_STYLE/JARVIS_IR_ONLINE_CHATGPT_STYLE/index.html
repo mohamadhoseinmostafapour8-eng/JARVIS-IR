@@ -625,6 +625,395 @@ body.chat-entering .messages .msg:nth-child(4){animation-delay:.18s}
 @keyframes jarvis-mic-wave{to{height:20px;opacity:.65}}
 @keyframes jarvis-mic-pulse{to{box-shadow:0 0 0 7px #f0445520,0 0 26px #e3485d}}
 @media(max-width:600px){.speech-controls{align-items:flex-start;flex-direction:column;padding:7px 9px}.speech-control-buttons{width:100%;gap:4px}.speech-control-buttons button{padding:0 7px}.speech-control-buttons label{font-size:10px}.speech-control-buttons select{max-width:82px}.mic-wave{height:26px}}
+
+/* STARK INTERFACE / JARVIS CINEMATIC SYSTEM SKIN */
+:root{
+ --stark-bg:#050a12;--stark-panel:#0b1521;--stark-glass:rgba(10,22,35,.82);
+ --stark-line:rgba(89,190,224,.28);--stark-cyan:#70eaff;--stark-blue:#168bd5;
+ --stark-gold:#d9b36b;--stark-red:#d85b54;
+}
+html{scroll-behavior:smooth}
+body.dashboard-mode{background:#050a12;color:#e8f7ff}
+body.dashboard-mode #jarvisDashboard{
+ min-height:100vh;min-height:100svh;padding:clamp(12px,1.8vw,26px) clamp(12px,2.4vw,36px) 18px;
+ gap:18px;overflow:hidden;isolation:isolate;
+ background:
+  radial-gradient(ellipse at 50% 40%,rgba(13,93,131,.2),transparent 39%),
+  radial-gradient(ellipse at 8% 85%,rgba(12,65,112,.16),transparent 30%),
+  linear-gradient(135deg,#04080f 0%,#09111b 52%,#050a12 100%);
+}
+body.dashboard-mode #jarvisDashboard:after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(100,211,255,.025) 4px 5px);
+ mask-image:linear-gradient(to bottom,black,transparent 90%);
+}
+body.dashboard-mode #jarvisDashboard:before{
+ opacity:.15;background-size:56px 56px;
+ background-image:linear-gradient(rgba(99,203,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(99,203,255,.13) 1px,transparent 1px);
+}
+.city-horizon{opacity:.34}
+.city-horizon:before{background:linear-gradient(0deg,#03070d,#0c1a2b99 45%,transparent)}
+.city-horizon span{border-color:#5acbe51a;background:linear-gradient(180deg,#0d304355,#0b111caa);box-shadow:0 0 22px #28c6ff0b}
+.city-horizon span:before{background:repeating-linear-gradient(0deg,transparent 0 13px,#55c9e822 14px 15px),repeating-linear-gradient(90deg,transparent 0 12px,#e6b96b20 13px 14px)}
+.jarvis-topbar{
+ grid-template-columns:205px minmax(0,1fr) 145px 126px;gap:12px;min-height:82px;padding:10px 15px;
+ border:1px solid rgba(103,192,226,.32);border-radius:18px;
+ background:linear-gradient(110deg,rgba(6,13,22,.96),rgba(12,28,43,.9) 54%,rgba(6,12,20,.96));
+ box-shadow:0 18px 48px #0008,inset 0 1px #ffffff12,0 0 28px #149fd018;
+}
+.identity-reactor{
+ width:52px;height:52px;flex-basis:52px;padding:3px;
+ background:radial-gradient(circle,#e9ffff 0 5%,#54e6ff 12% 21%,#1376b2 30% 47%,#091624 66%);
+ border:1px solid #7dddf3;box-shadow:0 0 22px #2bcfff55,inset 0 0 12px #c5faff25;
+}
+.identity-reactor svg{filter:hue-rotate(155deg) saturate(.72)}
+.identity-wordmark strong{
+ background:linear-gradient(90deg,#f2fcff 5%,#80e9ff 65%,#d7b779);
+ color:transparent;background-clip:text;letter-spacing:1.6px;
+}
+.identity-wordmark strong span{color:#8cecff}
+.identity-wordmark small{color:#8eaec2;font-size:9px;letter-spacing:1.5px;text-transform:uppercase}
+#jarvisDashboard .dash-nav{gap:4px;justify-content:space-between}
+#jarvisDashboard .dash-nav button{
+ flex:1 1 0;min-width:0;height:58px;padding:5px 3px;gap:5px;
+ border:1px solid transparent;border-radius:11px;background:transparent;
+ color:#a9c1d1;font-size:clamp(8px,.72vw,10px);font-weight:800;letter-spacing:.35px;
+ transition:background .22s,border-color .22s,color .22s,transform .22s,box-shadow .22s;
+}
+#jarvisDashboard .dash-nav button .nav-glyph{font-size:19px;color:#75d8ef;text-shadow:0 0 12px #27bce955}
+#jarvisDashboard .dash-nav button:hover{
+ background:rgba(26,83,112,.24);border-color:#397e9a;color:#ecfbff;transform:translateY(-2px);
+ box-shadow:inset 0 1px #ffffff12,0 0 18px #25c6ff12;
+}
+#jarvisDashboard .dash-nav button.active{
+ background:linear-gradient(145deg,rgba(20,105,143,.36),rgba(13,40,59,.8));
+ border-color:#57d3ef;color:#effcff;box-shadow:inset 0 -2px #55dfff,0 0 20px #20c9ff1e;
+}
+#jarvisDashboard .dash-nav button.active .nav-glyph{color:#b7f7ff}
+.top-system-meta{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ min-width:0;padding:7px 8px;border:1px solid rgba(99,179,204,.24);border-radius:12px;
+ background:linear-gradient(140deg,rgba(18,42,57,.8),rgba(7,17,28,.8));direction:ltr;
+}
+.top-system-meta strong{color:#d8f8ff;font:700 21px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:1.8px;text-shadow:0 0 16px #36cfff66}
+.top-system-meta small{color:#8aa9b9;font-size:8px;letter-spacing:1px;white-space:nowrap}
+.top-system{
+ justify-content:center;gap:7px;padding:10px 8px;border:1px solid #2e8b88;border-radius:12px;
+ background:linear-gradient(145deg,#082321,#07191c);color:#89f4d0;font-size:10px;letter-spacing:1px;
+ box-shadow:inset 0 1px #ffffff0c,0 0 18px #00dba511;
+}
+.system-led{width:7px;height:7px;background:#65efba;box-shadow:0 0 13px #49ffbc}
+.system-led.offline{background:#ff7268;box-shadow:0 0 13px #ff5b50}
+.jarvis-home{gap:18px}
+.home-hero{
+ grid-template-columns:minmax(230px,.92fr) minmax(350px,1.42fr) minmax(205px,.76fr);
+ min-height:410px;gap:clamp(14px,2.1vw,30px);padding:16px 0 4px;
+}
+.hero-figure{min-height:390px;align-items:center;justify-content:center;overflow:visible}
+.hero-figure .figure-halo{
+ inset:10% 1% 8%;height:auto;border-radius:50%;
+ background:radial-gradient(circle,rgba(20,168,218,.22),rgba(16,87,135,.13) 39%,transparent 71%);
+ filter:blur(15px);
+}
+.guardian-figure,.figure-core-orbit{display:none!important}
+.arc-reactor{
+ position:relative;isolation:isolate;width:clamp(235px,27vw,350px);aspect-ratio:1;
+ display:grid;place-items:center;border-radius:50%;
+ filter:drop-shadow(0 0 24px rgba(27,190,236,.18));
+}
+.arc-reactor:before{
+ content:"";position:absolute;inset:-8%;border:1px solid rgba(91,207,239,.22);border-radius:50%;
+ box-shadow:0 0 36px #28c9ff17,inset 0 0 34px #2ac9ff0b;
+}
+.arc-reactor:after{
+ content:"";position:absolute;inset:-13%;border-radius:50%;
+ background:conic-gradient(from 25deg,transparent 0 8%,rgba(97,224,255,.5) 9%,transparent 10% 43%,rgba(217,179,107,.42) 44%,transparent 46% 76%,rgba(44,196,242,.5) 77%,transparent 79%);
+ mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+ animation:reactor-rotation 26s linear infinite;
+}
+.reactor-aura{
+ position:absolute;inset:15%;border-radius:50%;
+ background:radial-gradient(circle,#b8fbff 0 2%,#38d9ff 5%,rgba(19,135,194,.35) 22%,rgba(10,77,125,.09) 53%,transparent 70%);
+ filter:blur(2px);animation:reactor-breathe 3.8s ease-in-out infinite;
+}
+.reactor-ring{position:absolute;border-radius:50%;pointer-events:none}
+.reactor-ring-outer{inset:1%;border:1px solid #71e9ff88;box-shadow:0 0 18px #22cfff24,inset 0 0 16px #23cfff15}
+.reactor-ring-mid{
+ inset:10%;border:5px solid transparent;
+ background:conic-gradient(from 0deg,#73edff 0 9deg,transparent 10deg 24deg,#3cb6e9 25deg 65deg,transparent 66deg 98deg,#e1bc78 99deg 105deg,transparent 106deg 145deg,#52dcff 146deg 205deg,transparent 206deg 270deg,#52dcff 271deg 320deg,transparent 321deg) border-box;
+ mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+ mask-composite:exclude;
+ animation:reactor-rotation 18s linear infinite reverse;
+}
+.reactor-ring-inner{
+ inset:25%;border:1px solid rgba(146,239,255,.9);
+ box-shadow:0 0 20px #38d6ff66,inset 0 0 17px #35d7ff32;
+ background:repeating-conic-gradient(from 0deg,rgba(99,220,255,.75) 0 1deg,transparent 1deg 13deg);
+ mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 4px));
+}
+.reactor-segments{
+ position:absolute;inset:18%;border-radius:50%;
+ border:11px dotted rgba(89,218,255,.72);
+ box-shadow:0 0 17px #25cfff35;
+ animation:reactor-rotation 38s linear infinite;
+}
+.reactor-spokes{
+ position:absolute;inset:32%;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,rgba(129,237,255,.82) 0 1deg,transparent 1deg 45deg);
+ mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));
+}
+.reactor-core{
+ position:relative;z-index:2;width:31%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+ border:2px solid #c0fbff;background:radial-gradient(circle,#efffff 0 7%,#9af3ff 14%,#24c9f3 29%,#075a91 55%,#071725 78%);
+ box-shadow:0 0 12px #a7f8ff,0 0 35px #1abfff99,0 0 72px #0e9ce955,inset 0 0 16px #d8ffff;
+}
+.reactor-core:before,.reactor-core:after{
+ content:"";position:absolute;border-radius:50%;border:1px solid rgba(195,250,255,.7);
+}
+.reactor-core:before{inset:-18%}.reactor-core:after{inset:-34%;border-color:rgba(94,219,255,.34)}
+.reactor-core span{font:900 clamp(22px,3vw,34px)/1 Arial,sans-serif;color:#f5ffff;text-shadow:0 0 15px #fff}
+.reactor-node{position:absolute;z-index:3;width:9px;height:9px;border-radius:50%;background:#c9fbff;box-shadow:0 0 14px 4px #31cbff99}
+.reactor-node-one{top:13%;left:49%}.reactor-node-two{right:13%;bottom:31%}.reactor-node-three{left:15%;bottom:29%}
+.reactor-readout{
+ position:absolute;z-index:4;left:50%;display:flex;gap:8px;align-items:center;justify-content:center;
+ padding:5px 9px;border:1px solid rgba(79,196,224,.38);border-radius:5px;
+ background:rgba(4,17,28,.88);color:#87b9ca;font:700 8px/1.2 ui-monospace,Consolas,monospace;letter-spacing:1.2px;white-space:nowrap;
+ transform:translateX(-50%);
+}
+.reactor-readout b{color:#c4f8ff;font-size:9px}.reactor-readout-top{top:4%}.reactor-readout-bottom{bottom:4%}
+.figure-caption{
+ bottom:0;border-color:#4c9fbc55;border-radius:6px;background:rgba(5,16,27,.88);
+ color:#9fcbd7;font:700 8px/1.2 ui-monospace,Consolas,monospace;letter-spacing:1.1px;
+}
+.figure-caption strong{color:#e0c58f}
+.hero-center{padding:18px 0;direction:ltr}
+.hero-eyebrow{color:#88ddf5;font-size:9px;letter-spacing:3px}
+.hero-center h1{font-size:clamp(30px,3.3vw,48px);letter-spacing:.2px}
+.hero-center h1 span{background:linear-gradient(90deg,#e9fbff,#73e4ff 58%,#d7b779);color:transparent;background-clip:text}
+.hero-slogan{color:#72e8ff;font-size:clamp(13px,1.4vw,19px);letter-spacing:2px}
+.hero-greeting{
+ border-color:#2b7e9c;border-radius:8px;background:linear-gradient(105deg,rgba(5,19,32,.92),rgba(10,33,48,.85));
+ box-shadow:0 0 26px #0a9bd51b,inset 0 1px #ffffff0d;direction:rtl;
+}
+.hero-greeting strong{color:#e4faff}
+.hero-prompt{
+ border-color:#49bcd7;border-radius:10px;background:rgba(7,18,29,.92);
+ box-shadow:0 0 0 1px #4cccf122,0 12px 32px #0008,0 0 25px #0ea5cc1c;
+}
+.prompt-mic{border-color:#3c9fbc;background:radial-gradient(circle,#0c526d,#081725);box-shadow:0 0 16px #29bfff3b}
+.hero-prompt input{color:#eaffff}.hero-prompt input::placeholder{color:#829dab}
+.hero-prompt button{
+ border-color:#e0bd79;border-radius:8px;background:linear-gradient(145deg,#c44e49,#7d292e);
+ box-shadow:0 0 16px #dd665126;
+}
+.hero-shortcuts button{
+ border-color:#345d71;border-radius:8px;background:linear-gradient(110deg,#0c1b29,#09131e);
+ color:#bcd8e4;font-size:10px;
+}
+.hero-shortcuts button span{color:#e1c17d}
+.hero-shortcuts button:hover{border-color:#5ddbf1;background:#10293a}
+.hero-aside{gap:10px}
+.aside-panel{
+ border-color:#3b7584;border-radius:9px;background:linear-gradient(145deg,rgba(12,29,39,.94),rgba(7,14,23,.94));
+ box-shadow:0 12px 28px #0006,inset 0 1px #ffffff0c;
+}
+.feature-highlight{border-color:#5aa4ae;box-shadow:0 0 18px #1abbd51a,0 12px 28px #0006}
+.aside-heading{color:#d8edf0;font-size:12px}
+.aside-heading b{color:#e2c17e}
+.feature-list div{color:#9cb7c2}
+.feature-list i{color:#8af1d1}
+.system-row{border-color:#253e4b;color:#8daab7}
+.system-row strong{color:#b6e4ed}
+.aside-motto{
+ border-color:#926f42;border-radius:9px;background:linear-gradient(105deg,#201a15,#10171d);
+ color:#dfc184;box-shadow:0 0 15px #d18d2a16;
+}
+.motto-reactor{border-color:#a88b58;color:#9befff;box-shadow:0 0 15px #29bfff33}
+.portal-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+.portal-card{
+ min-height:170px;padding:13px 10px;border-color:rgba(81,172,198,.28);border-radius:10px;
+ background:linear-gradient(145deg,rgba(13,31,43,.92),rgba(6,13,22,.96) 78%);
+ box-shadow:0 13px 30px #0007,0 0 18px rgba(24,178,215,.07),inset 0 1px #ffffff12;
+}
+.portal-card:before{background:radial-gradient(ellipse at 50% 0%,rgba(51,197,225,.2),transparent 68%);opacity:.5}
+.portal-icon{
+ width:48px;height:48px;border-radius:12px;border-color:var(--portal-border,#3e8ea7);
+ background:linear-gradient(145deg,#112f42,#091723);color:#84eaff;font-size:28px;
+}
+.portal-card h2{color:#e4f7fb;font-size:clamp(10px,.95vw,13px);letter-spacing:.4px}
+.portal-card p{color:#87a6b3;font-size:10px;line-height:1.5;min-height:29px}
+.portal-card button{
+ min-height:34px;border-color:#3b788f;border-radius:7px;background:linear-gradient(100deg,#123e55,#0a1c2a);
+ color:#bdeaf3;font-size:9px;box-shadow:0 0 14px #1ac5f31a;
+}
+.portal-card button:hover{border-color:#79eaff;box-shadow:0 0 20px #25c6ff2b}
+.game-portal,.study-portal,.tools-portal,.settings-portal,.system-portal{
+ --portal-border:#3a8ba6;--portal-glow:#11b9e233;--portal-accent:#7ceaff;--portal-button:#124b62;
+ --portal-bg:#0a1b29;--portal-icon-bg:#103447;
+}
+.study-portal{--portal-border:#9b8054;--portal-accent:#e3c88e;--portal-glow:#d7ad5822;--portal-icon-bg:#322818;--portal-button:#534224}
+.tools-portal{--portal-border:#4c8aaa}
+.settings-portal{--portal-border:#447e70;--portal-accent:#9fe9cf}
+.system-portal{--portal-border:#4c9eb7;--portal-accent:#99f1ff}
+.jarvis-footer{
+ border-color:#315c6b;border-radius:7px;background:linear-gradient(90deg,#0a1923aa,#0f1a22cc,#0a1923aa);
+ color:#829eaa;
+}
+.jarvis-footer strong{color:#d5bb84}
+.jarvis-footer b{color:#d76b61}
+.footer-actions button{border-color:#456a7c;border-radius:7px;background:#0b202e;color:#a8e7f2}
+.system-status-shell{max-width:1180px}
+.system-status-hero{
+ display:flex;align-items:center;gap:18px;margin:12px 0 18px;padding:20px;
+ border:1px solid #3b8196;border-radius:12px;background:linear-gradient(110deg,#0d2838,#09131f);
+}
+.system-status-orb{
+ display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border:1px solid #83eaff;
+ border-radius:50%;background:radial-gradient(circle,#dffcff 0 5%,#37d5fb 17%,#0a3854 65%);
+ color:#f7ffff;font:900 23px Arial;box-shadow:0 0 24px #23c7f055;
+}
+.system-status-hero b{color:#d9f8ff;letter-spacing:1.4px}
+.system-status-hero p{margin:6px 0 0;color:#91acba;font-size:12px;line-height:1.8}
+.system-status-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.system-status-heading h2{margin:0;color:#bcecff;font-size:13px;letter-spacing:1.3px}
+.system-status-shell .tool-output{
+ min-height:190px;padding:18px;border:1px solid #31586a;border-radius:9px;
+ background:#06121b;color:#bdeaf3;white-space:pre-wrap;line-height:2;font:12px/2 ui-monospace,Consolas,monospace;
+}
+.system-status-shell .feature-panel{border-color:#2d687e;background:linear-gradient(145deg,#0d202d,#09131d)}
+.system-status-shell .feature-panel h2{color:#c9eef5}
+@keyframes reactor-rotation{to{transform:rotate(360deg)}}
+@keyframes reactor-breathe{0%,100%{opacity:.62;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
+/* Chat is the same command deck, not a second unrelated theme. */
+body:not(.dashboard-mode){background:
+ radial-gradient(ellipse at 50% -10%,rgba(17,91,123,.2),transparent 46%),
+ radial-gradient(circle at 88% 78%,rgba(40,100,124,.12),transparent 29%),#050a12;color:#e7f7fb}
+body:not(.dashboard-mode):before{opacity:.11;background-image:linear-gradient(#70d9f511 1px,transparent 1px),linear-gradient(90deg,#70d9f511 1px,transparent 1px)}
+.chat-topbar{
+ background:linear-gradient(105deg,rgba(5,12,20,.97),rgba(12,28,39,.95) 55%,rgba(5,12,20,.97));
+ border-bottom:1px solid #315f70;box-shadow:0 12px 34px #0008,inset 0 1px #ffffff0c;
+}
+.chat-brand .cat-mark{
+ border-color:#6cc9dc;background:radial-gradient(circle,#eaffff 0 6%,#54dff7 14% 28%,#126083 42%,#071620 74%);
+ box-shadow:0 0 22px #20c6e955,inset 0 0 10px #d9ffff55;
+}
+.chat-brand .cat-mark .jarvis-cat-svg{filter:hue-rotate(160deg) saturate(.55)}
+.chat-brand-copy b{color:#d9f7ff}.chat-brand-copy b span{color:#81e7fa}
+.chat-session-label{border-color:#326d7f;background:linear-gradient(110deg,#081b28,#101d28);color:#b9eff7}
+.session-pulse,.composer-live-dot{background:#64ebbd;box-shadow:0 0 11px #64ebbd}
+.chat-control-btn{
+ border-color:#31576a;border-radius:9px;background:linear-gradient(145deg,#102635,#0a1620);color:#c4e3eb;
+}
+.chat-control-btn .control-icon{color:#82e6f4}
+.chat-control-btn:hover{border-color:#72dced;background:#153448;box-shadow:0 6px 18px #0007,0 0 14px #1ac7ef25}
+.chat-control-btn.home-dashboard{border-color:#3a768f;background:linear-gradient(120deg,#0d2b3d,#111d2a);color:#d9f5fc}
+.chat-control-btn.chat-clear-btn{border-color:#754a48;background:linear-gradient(120deg,#2c1b1d,#1b141b);color:#f4d7d1}
+.chat-topbar .status{border-color:#367565;background:#09251e;color:#abf5cf}
+.sidebar{
+ background:linear-gradient(160deg,#10222c,#08131d 55%,#0d1922);border-right:1px solid #34687b;
+}
+.sidebar-title-group strong{color:#d9f7fc}
+.new-chat{border-color:#4c9daf;background:linear-gradient(105deg,#14536a,#174055);box-shadow:0 8px 24px #125b6b33}
+.new-chat-arrow{color:#a7eff8}
+.chat-item{background:linear-gradient(105deg,#122633,#0e1c27);border-color:#ffffff0b}
+.chat-item:hover{background:#173340;border-color:#4c8192}
+.chat-item.active{background:linear-gradient(105deg,#173e4c,#102532);border-color:#5ca7b7;box-shadow:inset -3px 0 #72dff0;color:#e2fbff}
+.sidebar-foot{border-color:#315c6b;background:linear-gradient(120deg,#10232c,#0d1921)}
+.sidebar-foot-orb{border-color:#3d9bb2;color:#8deafa;box-shadow:0 0 13px #20aaff33}
+.composer{
+ background:linear-gradient(transparent,rgba(4,9,15,.9) 22%);backdrop-filter:blur(12px);
+}
+.composer-inner{
+ border-color:#34778a;border-radius:14px;background:linear-gradient(115deg,rgba(9,24,34,.97),rgba(7,17,27,.98) 55%,rgba(11,24,33,.98));
+ box-shadow:0 17px 48px #000b,0 0 0 2px #28c4e80d,0 0 30px #1299bd18,inset 0 1px #ffffff17;
+}
+.composer-inner:focus-within{border-color:#73e8f5;box-shadow:0 17px 48px #000b,0 0 0 3px #36cced20,0 0 30px #24caff24,inset 0 1px #ffffff20}
+.composer-inner #attach,.composer-inner #mic,.composer-inner #voiceToggle{
+ border-color:#34596c;background:linear-gradient(145deg,#123043,#0c1b27);color:#c7e9ff;
+}
+.composer-inner #mic{border-color:#875345;color:#ffd2aa;background:linear-gradient(145deg,#39201e,#1c1820)}
+.composer-inner #voiceToggle.voice-active{border-color:#267d91;background:linear-gradient(145deg,#0d4253,#112432);color:#78edff}
+.composer-inner textarea#input{color:#ecfbff}
+.composer-inner textarea#input::placeholder{color:#8da6b1}
+.composer-inner .send{border-color:#78eaff;background:linear-gradient(145deg,#168eb0,#0a4d75);color:#effcff;box-shadow:0 0 19px #1cc5df33}
+.composer-inner .send:hover{box-shadow:0 8px 22px #1888a855,0 0 20px #62dff044}
+.messages .msg{animation:jarvis-chat-message-in .35s ease both}
+.msg.user{border:1px solid #557a8e;background:linear-gradient(135deg,#18394a,#102431);color:#e8f7fb;border-bottom-right-radius:5px}
+.msg.ai{border:1px solid #347384;background:linear-gradient(135deg,#102a37,#111d29);color:#e8f7fb;border-bottom-left-radius:5px}
+.msg.ai.error{border-color:#a65454;background:linear-gradient(135deg,#341a20,#21161c)}
+#welcome .hero-cat .jarvis-cat-svg{filter:hue-rotate(160deg) saturate(.55);box-shadow:0 0 22px #20c6e955}
+#welcome h1{color:#e6faff}
+#welcome p{color:#9db7c2}
+.welcome:before{color:#8ceaff;border-color:#306e81;background:#0b2531}
+.suggestions .suggestion{background:linear-gradient(145deg,#10232d,#0c1821);border-color:#31576a;color:#d9edf3}
+.suggestions .suggestion:hover{border-color:#7be6f5;background:#14303d}
+.utility-shell{border-color:#315e70;background:linear-gradient(145deg,rgba(9,25,36,.97),rgba(6,15,23,.98));box-shadow:0 24px 70px #000a,0 0 32px #18b9dd10}
+.utility-shell h1{color:#e1faff}
+.utility-subtitle{color:#93adb8}
+.utility-back{border-color:#3e778a;background:#102b3a;color:#bdeaf3}
+.feature-panel{border-color:#2d596a;background:linear-gradient(145deg,#0e202b,#0a1720);box-shadow:inset 0 1px #ffffff0b,0 10px 25px #0004}
+.feature-panel h2{color:#d3f5fa}
+.feature-panel p,.feature-muted{color:#93aeb9}
+.feature-btn{border-color:#397e91;background:linear-gradient(100deg,#12617b,#12405a);color:#e2f9fd}
+.feature-btn.secondary{border-color:#3b6574;background:#102631;color:#b9dce6}
+.hub-card{border-color:#315e70;background:linear-gradient(145deg,#102530,#0a1720)}
+.hub-card h2{color:#e0f6fa}
+.hub-card p,.hub-note{color:#a2bac5}
+@media(min-width:1500px){body.dashboard-mode #jarvisDashboard{padding-left:clamp(30px,3vw,55px);padding-right:clamp(30px,3vw,55px)}.home-hero{min-height:445px}.arc-reactor{width:min(28vw,390px)}}
+@media(max-width:1180px){
+ .jarvis-topbar{grid-template-columns:190px minmax(0,1fr) 130px;grid-template-rows:auto auto}
+ .jarvis-topbar .dash-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+ #jarvisDashboard .dash-nav button{flex:0 0 105px;height:48px;flex-direction:row;gap:7px;font-size:9px}
+ .top-system-meta{grid-column:2;grid-row:1}
+ .top-system{grid-column:3;grid-row:1}
+ .home-hero{grid-template-columns:minmax(210px,.82fr) minmax(0,1.3fr);min-height:360px}
+ .hero-figure{grid-column:1;grid-row:1;min-height:340px}
+ .hero-center{grid-column:2;grid-row:1}
+ .hero-aside{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr auto;align-items:stretch}
+ .portal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ body.dashboard-mode #jarvisDashboard{padding:9px;gap:13px}
+ .jarvis-topbar{grid-template-columns:1fr auto;grid-template-rows:auto auto auto;gap:8px;padding:10px}
+ .jarvis-identity{grid-column:1;grid-row:1}
+ .top-system-meta{grid-column:2;grid-row:1;min-width:118px}
+ .top-system{grid-column:1/-1;grid-row:2;justify-self:start;padding:7px 10px}
+ .jarvis-topbar .dash-nav{grid-column:1/-1;grid-row:3;gap:5px;margin:0 -2px}
+ #jarvisDashboard .dash-nav button{flex:0 0 102px;height:45px;padding:5px 7px;font-size:9px}
+ #jarvisDashboard .dash-nav button .nav-glyph{font-size:17px}
+ .home-hero{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:4px;min-height:0}
+ .hero-figure{grid-column:1;grid-row:1;min-height:275px}
+ .arc-reactor{width:clamp(220px,62vw,285px)}
+ .hero-center{grid-column:1;grid-row:2;padding:10px 3px}
+ .hero-center h1{font-size:clamp(29px,8vw,39px)}
+ .hero-aside{grid-column:1;grid-template-columns:1fr 1fr;gap:8px}
+ .aside-motto{grid-column:1/-1;min-height:unset;flex-direction:row}
+ .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .portal-card{min-height:155px}
+ .jarvis-footer{gap:8px}
+}
+@media(max-width:420px){
+ .identity-wordmark strong{font-size:21px}
+ .identity-reactor{width:43px;height:43px;flex-basis:43px}
+ .top-system-meta{min-width:106px;padding:6px}
+ .top-system-meta strong{font-size:18px}
+ .top-system-meta small{font-size:7px}
+ #jarvisDashboard .dash-nav button{flex-basis:94px}
+ .hero-figure{min-height:245px}
+ .arc-reactor{width:220px}
+ .hero-aside{grid-template-columns:1fr}
+ .aside-motto{grid-column:1}
+ .portal-card{min-height:148px}
+ .composer-topline{display:none}
+}
+@keyframes reactor-rotation{to{transform:rotate(360deg)}}
+@keyframes reactor-breathe{0%,100%{opacity:.62;transform:scale(.94)}50%{opacity:1;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+body.reduce-motion #jarvisDashboard *,body.reduce-motion #jarvisDashboard *::before,body.reduce-motion #jarvisDashboard *::after{animation:none!important;transition:none!important}
+
 </style></head>
 <body style="direction:rtl">
 <div class="app">
@@ -632,34 +1021,36 @@ body.chat-entering .messages .msg:nth-child(4){animation-delay:.18s}
  <div class="city-horizon" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
  <header class="jarvis-topbar">
   <div class="jarvis-identity"><div class="identity-reactor" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#130d11" stroke="#f0bd58" stroke-width="3"/><circle cx="50" cy="50" r="35" fill="none" stroke="#dc453b" stroke-width="6" stroke-dasharray="17 6"/><circle cx="50" cy="50" r="25" fill="#241318" stroke="#ffce71" stroke-width="3"/><path d="M50 29 62 43 58 65 42 65 38 43Z" fill="#ffc65f" stroke="#fff1c4" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#fff5d5"/></svg></div><div class="identity-wordmark"><strong>JARVIS<span>.IR</span></strong><small>Your AI Assistant</small></div></div>
-  <nav class="dash-nav" aria-label="ناوبری اصلی">
-   <button class="active" data-dash="home"><span class="nav-glyph">⌂</span><span>خانه</span></button><button data-dash="games"><span class="nav-glyph">🎮</span><span>GAME CENTER</span></button><button data-dash="study"><span class="nav-glyph">▤</span><span>STUDY CENTER</span></button><button data-dash="tools"><span class="nav-glyph">▰</span><span>ابزارها</span></button><button data-dash="history"><span class="nav-glyph">◷</span><span>تاریخچه چت</span></button><button data-dash="settings"><span class="nav-glyph">⚙</span><span>تنظیمات</span></button><button data-dash="chat"><span class="nav-glyph">✧</span><span>گفت‌وگو</span></button>
+  <nav class="dash-nav" aria-label="Primary navigation">
+   <button class="active" data-dash="home" type="button"><span class="nav-glyph">⌂</span><span>HOME</span></button>
+   <button data-dash="chat" type="button"><span class="nav-glyph">✧</span><span>AI CHAT</span></button>
+   <button data-dash="history" type="button"><span class="nav-glyph">◷</span><span>CHAT HISTORY</span></button>
+   <button data-dash="games" type="button"><span class="nav-glyph">◈</span><span>GAME CENTER</span></button>
+   <button data-dash="study" type="button"><span class="nav-glyph">▤</span><span>STUDY CENTER</span></button>
+   <button data-dash="commandcenter" type="button"><span class="nav-glyph">⌘</span><span>SMART COMMAND CENTER</span></button>
+   <button data-dash="settings" type="button"><span class="nav-glyph">⚙</span><span>SETTINGS</span></button>
+   <button data-dash="system" type="button"><span class="nav-glyph">⌁</span><span>SYSTEM STATUS</span></button>
   </nav>
-  <div class="top-system"><span class="system-led" id="dashStatusDot"></span><span id="dashStatusText">در حال بررسی</span><span class="wifi-glyph">⌁</span></div>
+  <div class="top-system-meta"><strong id="jarvisClock">--:--:--</strong><small id="jarvisDate">STARK LOCAL TIME</small></div>
+  <div class="top-system"><span class="system-led" id="dashStatusDot"></span><span id="dashStatusText">CHECKING</span><span class="wifi-glyph">⌁</span></div>
  </header>
  <main class="jarvis-home">
   <section class="home-hero">
-   <div class="hero-figure" aria-hidden="true">
-    <div class="figure-halo"></div><div class="figure-core-orbit"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="#16b8ff" stroke-width="2" stroke-dasharray="4 5"/><circle cx="50" cy="50" r="35" fill="none" stroke="#22d5ff" stroke-width="5"/><circle cx="50" cy="50" r="25" fill="#082a48" stroke="#77eaff" stroke-width="3"/><circle cx="50" cy="50" r="12" fill="#c6faff"/></svg></div>
-    <svg class="guardian-figure" viewBox="0 0 300 430" role="img" aria-label="نگهبان رباتیک اختصاصی JARVIS">
-     <defs><linearGradient id="guardRed" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7456"/><stop offset=".5" stop-color="#8f242b"/><stop offset="1" stop-color="#200e19"/></linearGradient><linearGradient id="guardGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b0"/><stop offset=".5" stop-color="#d89a3d"/><stop offset="1" stop-color="#71351e"/></linearGradient><linearGradient id="guardSteel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#596b82"/><stop offset=".45" stop-color="#202b41"/><stop offset="1" stop-color="#080d19"/></linearGradient><linearGradient id="guardBlue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d5ffff"/><stop offset="1" stop-color="#11a8ff"/></linearGradient></defs>
-     <ellipse cx="150" cy="405" rx="105" ry="13" fill="#ff6a3d" opacity=".3"/>
-     <path d="M92 150 51 176 20 278 38 302 84 247 113 219Z M208 150 249 176 280 278 262 302 216 247 187 219Z" fill="url(#guardRed)" stroke="#d88f52" stroke-width="4"/>
-     <path d="M105 126 102 161 72 184 65 245 88 269 101 380 199 380 212 269 235 245 228 184 198 161 195 126Z" fill="url(#guardSteel)" stroke="#b77c48" stroke-width="4"/>
-     <path d="M96 180 128 166 150 184 172 166 204 180 220 234 190 259 170 242 150 253 130 242 110 259 80 234Z" fill="url(#guardRed)" stroke="#e0aa63" stroke-width="3"/>
-     <path d="M106 198 133 190 150 203 167 190 194 198 204 229 180 248 150 236 120 248 96 229Z" fill="#171c2a" stroke="#e7ad62" stroke-width="3"/>
-     <path d="M119 210 141 204 150 213 159 204 181 210 172 223 150 227 128 223Z" fill="url(#guardBlue)" stroke="#c3ffff" stroke-width="2"/>
-     <path d="M110 69 Q150 18 190 69 L207 111 188 151 150 166 112 151 93 111Z" fill="url(#guardRed)" stroke="#f0bd68" stroke-width="4"/>
-     <path d="M108 83 150 54 192 83 183 116 150 130 117 116Z" fill="url(#guardSteel)" stroke="#d99d57" stroke-width="3"/>
-     <path d="M119 96 143 89 150 97 157 89 181 96 173 108 150 113 127 108Z" fill="url(#guardBlue)" stroke="#b9faff" stroke-width="2"/>
-     <path d="M120 124 150 136 180 124 174 148 150 159 126 148Z" fill="url(#guardGold)" stroke="#ffe0a0" stroke-width="2"/>
-     <path d="M123 158 150 173 177 158 185 183 150 202 115 183Z" fill="url(#guardSteel)" stroke="#d29c5a" stroke-width="3"/>
-     <path d="M105 274 130 258 150 270 170 258 195 274 188 340 172 372 128 372 112 340Z" fill="url(#guardRed)" stroke="#e7b66a" stroke-width="4"/>
-     <path d="M130 281 150 267 170 281 167 315 150 332 133 315Z" fill="#1a2437" stroke="#e5aa5e" stroke-width="3"/>
-     <circle cx="150" cy="300" r="25" fill="#0b2947" stroke="#f0bd58" stroke-width="4"/><circle cx="150" cy="300" r="18" fill="none" stroke="#24caff" stroke-width="5" stroke-dasharray="8 3"/><circle cx="150" cy="300" r="10" fill="url(#guardBlue)"/>
-     <path d="M112 346 134 367 128 414 102 422 91 402 98 363Z M188 346 166 367 172 414 198 422 209 402 202 363Z" fill="url(#guardSteel)" stroke="#d9a25c" stroke-width="3"/>
-    </svg>
-    <div class="figure-caption"><strong>J-CORE 01</strong><span>INTELLIGENCE ONLINE</span></div>
+   <div class="hero-figure" aria-label="JARVIS Arc Reactor energy core">
+    <div class="figure-halo"></div>
+    <div class="arc-reactor" role="img" aria-label="Animated cyan holographic Arc Reactor">
+     <div class="reactor-aura"></div>
+     <div class="reactor-ring reactor-ring-outer"></div>
+     <div class="reactor-ring reactor-ring-mid"></div>
+     <div class="reactor-ring reactor-ring-inner"></div>
+     <div class="reactor-segments"></div>
+     <div class="reactor-spokes"></div>
+     <div class="reactor-core"><span>J</span></div>
+     <span class="reactor-node reactor-node-one"></span><span class="reactor-node reactor-node-two"></span><span class="reactor-node reactor-node-three"></span>
+     <div class="reactor-readout reactor-readout-top"><span>ARC ENERGY</span><b>98.7%</b></div>
+     <div class="reactor-readout reactor-readout-bottom"><span>CORE STABILITY</span><b>OPTIMAL</b></div>
+    </div>
+    <div class="figure-caption"><strong>J-CORE 01</strong><span>STARK INTERFACE · ONLINE</span></div>
    </div>
    <div class="hero-center"><div class="hero-eyebrow">YOUR PERSONAL DIGITAL UNIVERSE</div><h1>Welcome to <span>JARVIS.IR</span></h1><div class="hero-slogan">SMARTER <i>•</i> FASTER <i>•</i> STRONGER</div>
     <div class="hero-greeting" dir="rtl"><strong>سلام! من JARVIS هستم.</strong><span>چطور می‌تونم به شما کمک کنم؟</span></div>
@@ -677,7 +1068,7 @@ body.chat-entering .messages .msg:nth-child(4){animation-delay:.18s}
    <article class="portal-card study-portal"><div class="portal-icon" aria-hidden="true">🎓</div><h2>STUDY CENTER</h2><p>یادگیری هوشمند</p><button data-dash="study">ورود به بخش درسی <span>▶</span></button></article>
    <article class="portal-card tools-portal"><div class="portal-icon" aria-hidden="true">⚒</div><h2>ابزارهای کاربردی</h2><p>ابزارهای مفید و حرفه‌ای</p><button data-dash="tools">مشاهدهٔ ابزارها <span>▶</span></button></article>
    <article class="portal-card"><div class="portal-icon" aria-hidden="true">🧠</div><h2>SMART COMMAND CENTER</h2><p>برنامه‌ریز، عادت‌ها و ابزارهای هوشمند</p><button data-dash="commandcenter">ورود به مرکز فرماندهی <span>▶</span></button></article>
-   <article class="portal-card settings-portal"><div class="portal-icon" aria-hidden="true">⚙</div><h2>تنظیمات و امکانات</h2><p>تنظیمات شخصی و بیشتر</p><button data-dash="settings">ورود به تنظیمات <span>▶</span></button></article>
+   <article class="portal-card settings-portal"><div class="portal-icon" aria-hidden="true">⚙</div><h2>تنظیمات و امکانات</h2><p>تنظیمات شخصی و بیشتر</p><button data-dash="settings">ورود به تنظیمات <span>▶</span></button></article><article class="portal-card system-portal"><div class="portal-icon" aria-hidden="true">⌁</div><h2>SYSTEM STATUS</h2><p>سرور، هوش مصنوعی و سرویس‌های صوتی</p><button data-dash="system">مشاهدهٔ وضعیت سیستم <span>▶</span></button></article>
   </section>
   <footer class="jarvis-footer"><div class="footer-social" aria-hidden="true"><span>◈</span><span>▶</span><span>✦</span><span>⌁</span></div><span>JARVIS.IR <b>♥</b> ساخته‌شده با عشق برای شما</span><div class="footer-actions"><button data-dash="help">راهنما</button><strong>THE FUTURE IS NOW <i>▰</i></strong></div></footer>
  </main>
@@ -1418,6 +1809,10 @@ function initSettings(){
  }
  function initCommandCenter(){renderCommandCenter();}
  const openPage=(kind)=>{
+  if(kind==="system"){
+   page.innerHTML='<div class="utility-shell system-status-shell"><div class="utility-top"><div><h1>⌁ SYSTEM STATUS</h1><p class="utility-subtitle">Live diagnostics for the JARVIS core, AI connection and voice services.</p></div><button class="utility-back" data-page-action="back">← HOME</button></div><div class="system-status-hero"><span class="system-status-orb">J</span><div><b>JARVIS CORE DIAGNOSTICS</b><p>وضعیت واقعی سرویس‌ها از سرور خوانده می‌شود؛ نشانگرهای نمایشی جایگزین بررسی سرور نیستند.</p></div></div><section class="feature-panel"><div class="system-status-heading"><h2>LIVE SERVER REPORT</h2><button class="feature-btn" type="button" data-page-action="refresh-system-status">RUN DIAGNOSTICS ↻</button></div><pre id="serverStatusDetails" class="tool-output" role="status" aria-live="polite">در حال بررسی سرور…</pre></section><div class="feature-grid"><section class="feature-panel"><h2>AI CHAT</h2><p>پاسخ‌گویی متنی از مسیر امن سرور JARVIS.</p></section><section class="feature-panel"><h2>VOICE INPUT</h2><p>تبدیل گفتار به متن از طریق Groq Whisper، در صورت پیکربندی کلید.</p></section><section class="feature-panel"><h2>TEXT TO SPEECH</h2><p>صدای ابری فارسی به پیکربندی Azure Speech نیاز دارد؛ در غیر این صورت مرورگر تلاش می‌کند از صدای دستگاه استفاده کند.</p></section><section class="feature-panel"><h2>IMAGE & WORKSHEET</h2><p>تحلیل تصویر و ساخت کاربرگ از APIهای موجود سرور استفاده می‌کنند.</p></section></div></div>';
+   stopTimer();page.dataset.currentPage=kind;page.classList.add("open");setActiveNav(kind);refreshSystemStatus();return;
+  }
   if(kind==="commandcenter"){
    page.innerHTML='<div class="utility-shell"><div class="utility-top"><div><h1>🧠 مرکز فرماندهی هوشمند</h1><p class="utility-subtitle">برنامه‌ریزی روزانه، پیگیری عادت‌ها و ابزارهای سریع؛ اطلاعات روی همین مرورگر ذخیره می‌شود.</p></div><button class="utility-back" data-page-action="back">← Dashboard</button></div><div class="feature-grid"><section class="feature-panel"><h2>📋 برنامهٔ امروز</h2><form id="cmdTaskForm" class="feature-row"><input id="cmdTaskInput" placeholder="یک کار جدید بنویس..." maxlength="120" required><button class="feature-btn" type="submit">افزودن</button></form><div id="cmdTaskList"></div><p id="cmdTaskSummary" class="feature-status"></p></section><section class="feature-panel"><h2>🌱 پیگیری عادت‌ها</h2><form id="cmdHabitForm" class="feature-row"><input id="cmdHabitInput" placeholder="مثلاً ۱۵ دقیقه مطالعه" maxlength="70" required><button class="feature-btn" type="submit">افزودن عادت</button></form><div id="cmdHabitList"></div><p class="feature-status">هر روز می‌توانی عادت‌هایت را علامت بزنی.</p></section><section class="feature-panel"><h2>🎯 انتخاب‌گر هوشمند</h2><p>چند گزینه را با ویرگول جدا کن تا JARVIS یکی را تصادفی انتخاب کند.</p><textarea id="cmdChoices" rows="3" placeholder="مثلاً: ریاضی، علوم، انگلیسی"></textarea><button class="feature-btn" data-command-action="pick" type="button">انتخاب کن!</button><p id="cmdPickResult" class="feature-status"></p></section><section class="feature-panel"><h2>🧩 هدف کوچک امروز</h2><p>یک هدف کوتاه برای امروز بنویس؛ JARVIS آن را نگه می‌دارد.</p><input id="cmdGoalInput" maxlength="140" placeholder="هدف امروز من..."><button class="feature-btn" data-command-action="save-goal" type="button">ذخیرهٔ هدف</button><p id="cmdGoalStatus" class="feature-status"></p></section><section class="feature-panel"><h2>📝 یادداشت سریع</h2><textarea id="cmdQuickNote" rows="5" placeholder="ایده‌ها و نکته‌هایت را اینجا بنویس..."></textarea><p id="cmdNoteStatus" class="feature-status">ذخیرهٔ خودکار فعال است.</p></section><section class="feature-panel"><h2>📊 پیشرفت امروز</h2><div id="cmdProgress" class="feature-status">در حال محاسبه...</div><button class="feature-btn secondary" data-command-action="refresh" type="button">به‌روزرسانی آمار</button></section></div></div>';
    page.classList.add("open");page.dataset.currentPage=kind;setActiveNav(kind);
@@ -1472,6 +1867,7 @@ function initSettings(){
   if(action==="history"){openHistory();return}
   if(action==="chat"){showChat();return}
   if(action==="commandcenter"){openPage("commandcenter");return}
+  if(action==="system"){openPage("system");return}
   if(action==="games"){openPage("games");return}
   if(action==="study"){openPage("study");return}
   if(action==="tools"||action==="settings"||action==="help"){openPage(action);return}
@@ -1558,4 +1954,14 @@ function initSettings(){
  });
 })();
 
+
+/* Lightweight local clock: one timer, no network polling. */
+(()=>{
+ const clock=document.getElementById("jarvisClock"),date=document.getElementById("jarvisDate");
+ if(!clock||!date)return;
+ const timeFormat=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+ const dateFormat=new Intl.DateTimeFormat("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric"});
+ const update=()=>{const now=new Date();clock.textContent=timeFormat.format(now);date.textContent=dateFormat.format(now).toUpperCase();};
+ update();window.setInterval(update,1000);
+})();
 </script></body></html>
