@@ -930,6 +930,7 @@ attachmentInput.onchange=async()=>{
  catch(error){clearAttachment();alert(error.message||"Could not attach this image.")}
  finally{$("attach").disabled=false}
 };
+function readJarvisLocal(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw);}catch(error){console.warn("JARVIS local data read failed",key,error);return fallback;}}
 async function ask(){
  const text=input.value.trim(), attachedImage=selectedImageData, attachedName=selectedImageName;
  if(!text&&!attachedImage)return;
@@ -980,7 +981,7 @@ async function ask(){
       load.textContent="Looking at your image…";
       const response=await fetch("/api/vision-chat",{
         method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({message:text, image:attachedImage, history:messages.slice(-8), memory:readLocal("jarvis_memory_notes_v1","")}),
+        body:JSON.stringify({message:text, image:attachedImage, history:messages.slice(-8), memory:readJarvisLocal("jarvis_memory_notes_v1","")}),
         signal:AbortSignal.timeout(75000)
       });
       const data=await response.json().catch(()=>({}));
@@ -997,7 +998,7 @@ async function ask(){
        body: JSON.stringify({
          message: text,
          history: messages.slice(0, -1).slice(-10),
-         memory: readLocal("jarvis_memory_notes_v1", "")
+         memory: readJarvisLocal("jarvis_memory_notes_v1", "")
        })
      });
      const data = await response.json().catch(() => ({}));
@@ -1384,7 +1385,7 @@ async function refreshSystemStatus(){
 }
 function initSettings(){
     const language=document.getElementById("utilitySpeechLanguage"),motion=document.getElementById("utilityReduceMotion"),memory=document.getElementById("jarvisMemoryNotes");
-    if(memory)memory.value=readLocal("jarvis_memory_notes_v1","");
+    if(memory)memory.value=readJarvisLocal("jarvis_memory_notes_v1","");
     updateWakeWordUI();
     refreshSystemStatus();
     if(language)language.value=speechLangSelect.value||"fa-IR";
