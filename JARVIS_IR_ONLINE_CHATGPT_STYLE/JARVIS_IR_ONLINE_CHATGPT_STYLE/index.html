@@ -1421,7 +1421,8 @@ async function ask(){
          message: text,
          history: messages.slice(0, -1).slice(-10),
          memory: readJarvisLocal("jarvis_memory_notes_v1", "")
-       })
+       }),
+       signal: AbortSignal.timeout(65000)
      });
      const data = await response.json().catch(() => ({}));
      if (!response.ok) throw new Error(data.error || "AI request failed");
@@ -1433,7 +1434,12 @@ async function ask(){
      add("assistant",reply);
      speakReply(reply);
    }
- }catch(e){load.className="msg ai error";load.textContent=e.message || "Could not generate a response. Please try again."}
+ }catch(e){
+   load.className="msg ai error";
+   load.textContent=e.name==="TimeoutError"||e.name==="AbortError"
+     ? "پاسخ‌گویی بیش از حد طول کشید و درخواست متوقف شد. لطفاً دوباره امتحان کن."
+     : (e.message || "Could not generate a response. Please try again.");
+ }
  finally{send.disabled=false;input.focus()}
 }
 document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;ask()});
