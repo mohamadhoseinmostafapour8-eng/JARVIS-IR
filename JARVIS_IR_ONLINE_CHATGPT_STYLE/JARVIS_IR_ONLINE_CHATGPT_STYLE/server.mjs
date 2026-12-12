@@ -12,7 +12,7 @@ app.use(express.static(__dirname));
 
 const PORT = Number(process.env.PORT || 3000);
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 const VISION_MODEL = process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
 const OWNER_CODE = process.env.JARVIS_OWNER_CODE;
 const GROQ_STT_MODEL = process.env.GROQ_STT_MODEL || "whisper-large-v3";
