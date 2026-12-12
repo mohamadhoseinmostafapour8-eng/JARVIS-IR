@@ -8,6 +8,8 @@ const htmlPath = join(root, "index.html");
 const html = readFileSync(htmlPath, "utf8");
 const serverPath = join(root, "server.mjs");
 const server = readFileSync(serverPath, "utf8");
+const companionPath = join(root, "windows-companion", "server.mjs");
+const companion = readFileSync(companionPath, "utf8");
 
 const requiredHtmlContracts = [
   ["global local-storage reader", /function\s+readLocal\s*\(/],
@@ -18,7 +20,9 @@ const requiredHtmlContracts = [
   ["Stark Lab navigation", /data-dash="starklab"/],
   ["Stark Lab route", /starklab:\{/],
   ["Stark Lab calculation actions", /stark-voltage[\s\S]*stark-power[\s\S]*stark-speed/],
-  ["desktop companion limitation notice", /نسخهٔ میزبانی‌شده فعال نیست/]
+  ["local companion app controls", /data-local-app="calculator"[\s\S]*data-local-app="notepad"[\s\S]*data-local-app="explorer"/],
+  ["local companion chat command integration", /function\s+detectLocalAppCommand/],
+  ["local companion confirmation", /window\.confirm\("اجازه می‌دهی JARVIS برنامهٔ/ ]
 ];
 
 for (const [label, pattern] of requiredHtmlContracts) {
@@ -33,6 +37,7 @@ const requiredServerContracts = [
   ["health endpoint", /app\.get\("\/health"/],
   ["speech transcription endpoint", /app\.post\("\/transcribe"/],
   ["text-to-speech endpoint", /app\.post\("\/api\/tts"/],
+  ["optional ElevenLabs cloud TTS", /ELEVENLABS_API_KEY[\s\S]*ELEVENLABS_VOICE_ID[\s\S]*eleven_v3/],
   ["image analysis endpoint", /app\.post\("\/api\/vision-chat"/],
   ["worksheet endpoint", /app\.post\("\/api\/worksheet"/],
   ["chat endpoint", /app\.post\(\["\/chat"/]
@@ -56,6 +61,19 @@ for (let index = 0; index < blocks.length; index += 1) {
 
 if (checked === 0) {
   throw new Error("No inline JavaScript blocks were found to validate.");
+}
+
+const requiredCompanionContracts = [
+  ["loopback-only listener", /server\.listen\(PORT, HOST/],
+  ["fixed executable allowlist", /const APPS = Object\.freeze/],
+  ["shell execution disabled", /shell: false/],
+  ["strict allowed website origin", /https:\/\/jarvis-ir\.onrender\.com/]
+];
+for (const [label, pattern] of requiredCompanionContracts) {
+  if (!pattern.test(companion)) throw new Error(`Missing companion safety contract: ${label}`);
+}
+for (const forbidden of [/shell:\s*true/, /execSync\s*\(/]) {
+  if (forbidden.test(companion)) throw new Error("Unsafe command execution pattern found in the local companion.");
 }
 
 console.log(`JARVIS check passed: ${checked} inline JavaScript block(s) parsed successfully.`);
