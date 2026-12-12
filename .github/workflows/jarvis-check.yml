@@ -1,0 +1,22 @@
+name: JARVIS validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - stark-edition-phase-1
+
+jobs:
+  validate-inline-javascript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: JARVIS_IR_ONLINE_CHATGPT_STYLE/JARVIS_IR_ONLINE_CHATGPT_STYLE
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run check
