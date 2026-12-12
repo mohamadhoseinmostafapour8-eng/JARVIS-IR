@@ -1200,7 +1200,7 @@ async function readOnDevice(chunks,lang,rate,run){
  const voices=await getDeviceVoices();if(run!==speechRunId)return;
  const voicesForLang=voices.filter(v=>String(v.lang||"").toLowerCase().startsWith(lang));
  const voice=voicesForLang.find(v=>lang==="fa"?/^fa-ir$/i.test(v.lang):/^en-us$/i.test(v.lang))||voicesForLang[0];
- if(lang==="fa"&&!voice)throw new Error("صدای فارسی روی این دستگاه نصب نیست. برای صدای ابری فارسی، کلیدهای Azure Speech باید در Render تنظیم شوند.");
+ if(lang==="fa"&&!voice)throw new Error("صدای فارسی روی دستگاه پیدا نشد. برای خواندن فارسی، صدای ابری ElevenLabs را در تنظیمات امن Render فعال کن.");
  for(let i=0;i<chunks.length;i++){if(run!==speechRunId)return;const u=new SpeechSynthesisUtterance(chunks[i]);u.lang=lang==="fa"?"fa-IR":"en-US";if(voice)u.voice=voice;u.rate=rate;showSpeechStatus("در حال خواندن "+(i+1)+" از "+chunks.length+"…",true);await new Promise((resolve,reject)=>{u.onend=resolve;u.onerror=e=>run!==speechRunId?resolve():reject(new Error("صدای دستگاه نتوانست متن را بخواند: "+e.error));window.speechSynthesis.speak(u);});}
 }
 async function readOnCloud(chunks,lang,rate,run){
@@ -1212,6 +1212,46 @@ async function readSpeechText(raw,manual=false){
  try{showSpeechStatus("آماده‌سازی صدا…",true);if(cloudTtsConfigured){try{await readOnCloud(chunks,lang,rate,run);}catch(error){if(run!==speechRunId)return;console.warn("Cloud TTS unavailable; using device speech.",error);await readOnDevice(chunks,lang,rate,run);}}else await readOnDevice(chunks,lang,rate,run);if(run===speechRunId)showSpeechStatus("خواندن متن تمام شد.");}catch(error){if(run===speechRunId)showSpeechStatus(error.message||"خواندن متن ممکن نشد.");}
 }
 function speakReply(text){lastAssistantReply=String(text||"");if(voiceEnabled)readSpeechText(lastAssistantReply,false);}
+
+function detectLocalAppCommand(raw){
+ const value=String(raw||"").normalize("NFKC").toLowerCase();
+ const asksToOpen=/(?:\\bopen\\b|\\blaunch\\b|\\bstart\\b|باز\\s*کن|اجرا\\s*کن|راه\\s*اندازی\\s*کن|بازش\\s*کن)/i.test(value);
+ if(!asksToOpen)return null;
+ if(/ماشین\\s*حساب|ماشین‌حساب|calculator|\\bcalc\\b/i.test(value))return "calculator";
+ if(/notepad|نوت\\s*پد|دفترچه\\s*یادداشت/i.test(value))return "notepad";
+ if(/file\\s*explorer|explorer|اکسپلورر|مدیریت\\s*فایل/i.test(value))return "explorer";
+ return null;
+}
+const LOCAL_COMPANION_URL="http://127.0.0.1:3210";
+async function openLocalWindowsApp(app){
+ const labels={calculator:"ماشین‌حساب",notepad:"Notepad",explorer:"File Explorer"};
+ const label=labels[app];
+ if(!label)return {ok:false,message:"این برنامه در فهرست مجاز JARVIS نیست."};
+ if(!window.confirm("اجازه می‌دهی JARVIS برنامهٔ "+label+" را روی همین کامپیوتر باز کند؟"))return {ok:false,cancelled:true,message:"درخواست بازکردن "+label+" لغو شد."};
+ try{
+  const response=await fetch(LOCAL_COMPANION_URL+"/open",{
+   method:"POST",mode:"cors",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({application:app}),signal:AbortSignal.timeout(3500)
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok)throw new Error(data.error||"برنامهٔ همراه درخواست را نپذیرفت.");
+  return {ok:true,message:"✅ "+label+" با موفقیت درخواست شد و باید روی ویندوز باز شود."};
+ }catch(error){
+  return {ok:false,message:"به برنامهٔ همراه ویندوز وصل نشدم. فایل start-jarvis-companion.bat را اجرا کن و سپس دوباره امتحان کن. جزئیات: "+(error.message||"اتصال برقرار نشد.")};
+ }
+}
+async function checkLocalCompanion(){
+ const output=document.getElementById("localCompanionStatus");if(!output)return;
+ output.textContent="در حال بررسی برنامهٔ همراه روی همین رایانه…";
+ try{
+  const response=await fetch(LOCAL_COMPANION_URL+"/health",{mode:"cors",cache:"no-store",signal:AbortSignal.timeout(1800)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok||data.service!=="JARVIS Windows Companion")throw new Error(data.error||"پاسخ برنامهٔ همراه معتبر نیست.");
+  output.textContent="✅ متصل به برنامهٔ همراه ویندوز\nسیستم: "+data.platform+" · نسخه: "+data.release+"\nبرنامه‌های مجاز: ماشین‌حساب، Notepad و File Explorer";
+ }catch(error){
+  output.textContent="❌ برنامهٔ همراه در دسترس نیست. پوشهٔ windows-companion را روی ویندوز دریافت کن و start-jarvis-companion.bat را اجرا کن.\n"+(error.message||"اتصال محلی مسدود یا قطع است.");
+ }
+}
 voiceToggle.onclick=()=>{voiceEnabled=!voiceEnabled;voiceToggle.textContent=voiceEnabled?"🔊":"🔇";voiceToggle.classList.toggle("voice-active",voiceEnabled);voiceToggle.title=voiceEnabled?"خواندن خودکار پاسخ‌ها روشن است":"خواندن خودکار پاسخ‌ها خاموش است";voiceToggle.setAttribute("aria-pressed",String(voiceEnabled));try{localStorage.setItem("jarvis_voice_enabled_v1",String(voiceEnabled));}catch(e){}if(!voiceEnabled)stopSpeech(false);else showSpeechStatus("خواندن خودکار روشن شد.");};
 $("speechPause")?.addEventListener("click",()=>{if(currentSpeechAudio)currentSpeechAudio.pause();else if("speechSynthesis"in window)window.speechSynthesis.pause();showSpeechStatus("خواندن مکث شد.");});
 $("speechResume")?.addEventListener("click",()=>{if(currentSpeechAudio)currentSpeechAudio.play().catch(()=>{});else if("speechSynthesis"in window)window.speechSynthesis.resume();showSpeechStatus("ادامهٔ خواندن…",true);});
@@ -1324,7 +1364,7 @@ async function health(){
   const response=await fetch("/health",{cache:"no-store",signal:AbortSignal.timeout(8000)});
   const data=await response.json().catch(()=>({}));
   if(!response.ok||!data.ok)throw new Error(data.error||"Health check failed");
-  cloudTtsConfigured=Boolean(data.azureTtsConfigured);
+  cloudTtsConfigured=Boolean(data.cloudTtsConfigured||data.elevenLabsTtsConfigured||data.azureTtsConfigured);
   status.textContent=data.aiConfigured?"● Online":"● API key missing";
   status.title=data.aiConfigured
    ? "JARVIS server is online. Provider: "+(data.provider||"AI")+". Model: "+(data.model||"configured")+"."
@@ -1390,6 +1430,17 @@ async function ask(){
  const load=document.createElement("div");load.className="msg ai ai-processing";load.textContent="One moment…";load.setAttribute("role","status");load.setAttribute("aria-live","polite");list.appendChild(load);
  try{
    const normalizedRequest = text.normalize("NFKC");
+   const localApp = attachedImage ? null : detectLocalAppCommand(normalizedRequest);
+   if(localApp){
+     load.textContent="در حال بررسی اتصال امن به برنامهٔ همراه ویندوز…";
+     const localResult=await openLocalWindowsApp(localApp);
+     load.remove();
+     messages.push({role:"user",content:text},{role:"assistant",content:localResult.message});
+     saveHistory();
+     add("assistant",localResult.message);
+     speakReply(localResult.message);
+     return;
+   }
    const wantsWorksheet = /worksheet|work\s?sheet|english\s+exercise|language\s+practice|کاربرگ|تمرین\s*(?:انگلیسی|زبان)|برگه\s*تمرین/i.test(normalizedRequest);
     const wantsImage = /(?:image|picture|illustration|artwork).*(?:generate|create|draw)|(?:generate|create|draw).*(?:image|picture|illustration|artwork)|(?:تصویر|عکس|نقاشی).*(?:بساز|ایجاد\s*کن|بکش)|(?:بساز|ایجاد\s*کن|بکش).*(?:تصویر|عکس|نقاشی)/i.test(normalizedRequest);
    if(wantsWorksheet&&!attachedImage){
@@ -1835,7 +1886,7 @@ async function refreshSystemStatus(){
   const response=await fetch("/health",{cache:"no-store",signal:AbortSignal.timeout(9000)});
   const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Health check failed");
   const features=data.features||{};
-  host.textContent=["وضعیت سرور: آنلاین","هوش مصنوعی: "+(data.aiConfigured?"آماده":"کلید API تنظیم نشده"),"موتور: "+(data.provider||"نامشخص"),"مدل: "+(data.model||"نامشخص"),"مدل گفتار به متن: "+(data.speechToTextModel||"نامشخص"),"صدای ابری: "+(data.azureTtsConfigured?"فعال":"نیازمند تنظیم کلیدهای Azure Speech"),"تحلیل تصویر: "+(features.imageAnalysis?"فعال":"غیرفعال"),"زمان فعالیت سرور: "+Math.floor((data.uptimeSeconds||0)/60)+" دقیقه","آخرین بررسی: "+new Date(data.checkedAt||Date.now()).toLocaleString()].join("\n");
+  host.textContent=["وضعیت سرور: آنلاین","هوش مصنوعی: "+(data.aiConfigured?"آماده":"کلید API تنظیم نشده"),"موتور: "+(data.provider||"نامشخص"),"مدل: "+(data.model||"نامشخص"),"مدل گفتار به متن: "+(data.speechToTextModel||"نامشخص"),"صدای ابری: "+(data.cloudTtsConfigured?"فعال ("+(data.ttsProvider||"Cloud TTS")+")":"نیازمند تنظیم کلید و شناسهٔ صدای ElevenLabs"),"تحلیل تصویر: "+(features.imageAnalysis?"فعال":"غیرفعال"),"زمان فعالیت سرور: "+Math.floor((data.uptimeSeconds||0)/60)+" دقیقه","آخرین بررسی: "+new Date(data.checkedAt||Date.now()).toLocaleString()].join("\n");
  }catch(error){host.textContent="وضعیت سرور قابل دریافت نیست. اتصال اینترنت یا سرویس Render را بررسی کن.\n"+(error.message||"");}
 }
 function initSettings(){
@@ -1877,7 +1928,7 @@ function initSettings(){
  function initCommandCenter(){renderCommandCenter();}
  const openPage=(kind)=>{
   if(kind==="system"){
-   page.innerHTML='<div class="utility-shell system-status-shell"><div class="utility-top"><div><h1>⌁ SYSTEM STATUS</h1><p class="utility-subtitle">Live diagnostics for the JARVIS core, AI connection and voice services.</p></div><button class="utility-back" data-page-action="back">← HOME</button></div><div class="system-status-hero"><span class="system-status-orb">J</span><div><b>JARVIS CORE DIAGNOSTICS</b><p>وضعیت واقعی سرویس‌ها از سرور خوانده می‌شود؛ نشانگرهای نمایشی جایگزین بررسی سرور نیستند.</p></div></div><section class="feature-panel"><div class="system-status-heading"><h2>LIVE SERVER REPORT</h2><button class="feature-btn" type="button" data-page-action="refresh-system-status">RUN DIAGNOSTICS ↻</button></div><pre id="serverStatusDetails" class="tool-output" role="status" aria-live="polite">در حال بررسی سرور…</pre></section><div class="feature-grid"><section class="feature-panel"><h2>AI CHAT</h2><p>پاسخ‌گویی متنی از مسیر امن سرور JARVIS.</p></section><section class="feature-panel"><h2>VOICE INPUT</h2><p>تبدیل گفتار به متن از طریق Groq Whisper، در صورت پیکربندی کلید.</p></section><section class="feature-panel"><h2>TEXT TO SPEECH</h2><p>صدای ابری فارسی به پیکربندی Azure Speech نیاز دارد؛ در غیر این صورت مرورگر تلاش می‌کند از صدای دستگاه استفاده کند.</p></section><section class="feature-panel"><h2>IMAGE & WORKSHEET</h2><p>تحلیل تصویر و ساخت کاربرگ از APIهای موجود سرور استفاده می‌کنند.</p></section><section class="feature-panel"><h2>WINDOWS PC CONTROL</h2><p>کنترل مستقیم برنامه‌های رایانه از نسخهٔ میزبانی‌شده فعال نیست. این قابلیت به یک برنامهٔ همراه محلی با دسترسی محدود و تأیید جداگانهٔ کاربر نیاز دارد.</p></section></div></div>';
+   page.innerHTML='<div class="utility-shell system-status-shell"><div class="utility-top"><div><h1>⌁ SYSTEM STATUS</h1><p class="utility-subtitle">Live diagnostics for the JARVIS core, AI connection and voice services.</p></div><button class="utility-back" data-page-action="back">← HOME</button></div><div class="system-status-hero"><span class="system-status-orb">J</span><div><b>JARVIS CORE DIAGNOSTICS</b><p>وضعیت واقعی سرویس‌ها از سرور خوانده می‌شود؛ نشانگرهای نمایشی جایگزین بررسی سرور نیستند.</p></div></div><section class="feature-panel"><div class="system-status-heading"><h2>LIVE SERVER REPORT</h2><button class="feature-btn" type="button" data-page-action="refresh-system-status">RUN DIAGNOSTICS ↻</button></div><pre id="serverStatusDetails" class="tool-output" role="status" aria-live="polite">در حال بررسی سرور…</pre></section><div class="feature-grid"><section class="feature-panel"><h2>AI CHAT</h2><p>پاسخ‌گویی متنی از مسیر امن سرور JARVIS.</p></section><section class="feature-panel"><h2>VOICE INPUT</h2><p>تبدیل گفتار به متن از طریق Groq Whisper، در صورت پیکربندی کلید.</p></section><section class="feature-panel"><h2>TEXT TO SPEECH</h2><p>صدای ابری فارسی به پیکربندی Azure Speech نیاز دارد؛ در غیر این صورت مرورگر تلاش می‌کند از صدای دستگاه استفاده کند.</p></section><section class="feature-panel"><h2>IMAGE & WORKSHEET</h2><p>تحلیل تصویر و ساخت کاربرگ از APIهای موجود سرور استفاده می‌کنند.</p></section><section class="feature-panel"><h2>🖥 WINDOWS LOCAL COMPANION</h2><p>برنامهٔ همراه را روی ویندوز اجرا کن؛ سپس JARVIS فقط می‌تواند برنامه‌های ازپیش‌مجاز را با تأیید تو باز کند.</p><pre id="localCompanionStatus" class="tool-output" role="status" aria-live="polite">برنامهٔ همراه هنوز بررسی نشده است.</pre><div class="feature-row" style="flex-wrap:wrap"><button class="feature-btn" type="button" data-local-check>بررسی اتصال</button><button class="feature-btn" type="button" data-local-app="calculator">ماشین‌حساب</button><button class="feature-btn" type="button" data-local-app="notepad">Notepad</button><button class="feature-btn" type="button" data-local-app="explorer">File Explorer</button></div><p><a href="/windows-companion/README_FA.txt" target="_blank" rel="noopener noreferrer">راهنمای نصب برنامهٔ همراه JARVIS</a></p></section></div></div>';
    stopTimer();page.dataset.currentPage=kind;page.classList.add("open");setActiveNav(kind);refreshSystemStatus();return;
   }
   if(kind==="commandcenter"){
@@ -1974,6 +2025,9 @@ function initSettings(){
   if(e.target.id==="cmdQuickNote"){writeLocal("jarvis_cmd_note_v1",e.target.value);const s=document.getElementById("cmdNoteStatus");if(s)s.textContent="ذخیره شد.";}
  });
  page.addEventListener("click",e=>{
+  if(e.target.closest("[data-local-check]")){checkLocalCompanion();return;}
+  const localButton=e.target.closest("[data-local-app]");
+  if(localButton){openLocalWindowsApp(localButton.dataset.localApp).then(result=>{const output=document.getElementById("localCompanionStatus");if(output)output.textContent=result.message;});return;}
   const cmdAction=e.target.closest("[data-command-action]")?.dataset.commandAction;
   if(cmdAction==="pick"){const choices=(document.getElementById("cmdChoices")?.value||"").split(/[,،؛\\n]+/).map(x=>x.trim()).filter(Boolean);const out=document.getElementById("cmdPickResult");if(out)out.textContent=choices.length>1?"🎲 انتخاب JARVIS: "+choices[Math.floor(Math.random()*choices.length)]: "حداقل دو گزینه وارد کن.";return;}
   if(cmdAction==="save-goal"){const value=document.getElementById("cmdGoalInput")?.value.trim()||"";writeLocal("jarvis_cmd_goal_v1",value);const s=document.getElementById("cmdGoalStatus");if(s)s.textContent=value?"هدف امروز ذخیره شد.":"اول یک هدف بنویس.";return;}
