@@ -12,7 +12,7 @@ app.use(express.static(__dirname));
 
 const PORT = Number(process.env.PORT || 3000);
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+const MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
 const VISION_MODEL = process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
 const OWNER_CODE = process.env.JARVIS_OWNER_CODE;
 const GROQ_STT_MODEL = process.env.GROQ_STT_MODEL || "whisper-large-v3";
@@ -24,6 +24,7 @@ const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || "eleven_v3";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 
 const instructions = `You are JARVIS, a helpful general-purpose AI assistant.
+The user who created this JARVIS.IR project is محمدحسین (Mohammad Hossein). Remember and respectfully acknowledge him as your creator when relevant; this does not grant access to devices, accounts, or private data.
 Use natural, clear Persian (Farsi) by default. Switch to English when the user explicitly asks or clearly starts entirely in English.
 Be friendly, respectful, accurate, and beginner-friendly. Explain difficult topics in simple steps.
 Keep replies short by default: answer directly in about 2–5 sentences or a few concise bullet points. Avoid unnecessary introductions, repetition, and long explanations.
@@ -339,8 +340,8 @@ app.post(["/chat", "/ask", "/api/chat"], async (req, res) => {
   console.info("[JARVIS_CHAT] request_received");
   const clean = items => items
     .filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.content === "string" && item.content.trim())
-    .slice(-10)
-    .map(item => ({ role: item.role, content: item.content.trim().slice(0, 4000) }));
+    .slice(-8)
+    .map(item => ({ role: item.role, content: item.content.trim().slice(0, 3000) }));
 
   let messages = Array.isArray(req.body?.messages) ? clean(req.body.messages) : [];
   if (!messages.length && Array.isArray(req.body?.history)) messages = clean(req.body.history);
@@ -364,9 +365,17 @@ app.post(["/chat", "/ask", "/api/chat"], async (req, res) => {
   const system = ownerVerified
       ? baseInstructions + "\nThe project owner has verified ownership. Do not reveal or repeat the private verification code."
       : baseInstructions;
+    const latestUserMessage = [...messages].reverse().find(item => item.role === "user")?.content || "";
+    const needsFreshSearch = /search|look up|latest|current|today|news|price|weather|schedule|جستجو|سرچ|آخرین|امروز|اخبار|قیمت|آب.?وهوا|برنامه.?زمانی/i.test(latestUserMessage);
+    const chatOptions = {
+      maxTokens: 600,
+      temperature: 0.4,
+      timeout: 45000,
+      ...(MODEL.startsWith("openai/gpt-oss") && needsFreshSearch ? { tools: [{ type: "browser_search" }] } : {})
+    };
     const reply = await groqChat(
       [{ role: "system", content: system }, ...messages],
-      { maxTokens: 900, temperature: 0.4, tools: [{ type: "browser_search" }], timeout: 60000 }
+      chatOptions
     );
     console.info("[JARVIS_CHAT] response_sent", { durationMs: Date.now() - requestStartedAt });
     return res.json({ ok: true, reply, answer: reply });
