@@ -22,7 +22,7 @@ const requiredHtmlContracts = [
   ["Stark Lab calculation actions", /stark-voltage[\s\S]*stark-power[\s\S]*stark-speed/],
   ["local companion app controls", /data-local-app="calculator"[\s\S]*data-local-app="notepad"[\s\S]*data-local-app="explorer"/],
   ["local companion chat command integration", /function\s+detectLocalAppCommand/],
-  ["local companion confirmation", /window\.confirm\("اجازه می‌دهی JARVIS برنامهٔ/ ]
+  ["local companion confirmation", /window\.confirm\("اجازه می‌دهی JARVIS برنامهٔ/]
 ];
 
 for (const [label, pattern] of requiredHtmlContracts) {
