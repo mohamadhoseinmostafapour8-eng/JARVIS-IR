@@ -54,6 +54,9 @@ async function groqChat(messages, options = {}) {
       messages,
       max_completion_tokens: options.maxTokens || 900,
       temperature: options.temperature ?? 0.35,
+      ...(String(options.model || MODEL).startsWith("openai/gpt-oss")
+        ? { reasoning_effort: options.reasoningEffort || "low" }
+        : {}),
       ...(options.tools ? { tools: options.tools, tool_choice: "auto" } : {})
     }),
     signal: AbortSignal.timeout(options.timeout || 60000)
@@ -369,7 +372,8 @@ app.post(["/chat", "/ask", "/api/chat"], async (req, res) => {
     const latestUserMessage = [...messages].reverse().find(item => item.role === "user")?.content || "";
     const needsFreshSearch = /search|look up|latest|current|today|news|price|weather|schedule|جستجو|سرچ|آخرین|امروز|اخبار|قیمت|آب.?وهوا|برنامه.?زمانی/i.test(latestUserMessage);
     const chatOptions = {
-      maxTokens: 600,
+      maxTokens: 1600,
+      reasoningEffort: "low",
       temperature: 0.4,
       timeout: 45000,
       ...(MODEL.startsWith("openai/gpt-oss") && needsFreshSearch ? { tools: [{ type: "browser_search" }] } : {})
