@@ -10,14 +10,14 @@ const serverPath = join(root, "server.mjs");
 const server = readFileSync(serverPath, "utf8");
 
 const requiredHtmlContracts = [
-  ["global local-storage reader", /function\\s+readLocal\\s*\\(/],
-  ["global local-storage writer", /function\\s+writeLocal\\s*\\(/],
-  ["local calendar date helper", /function\\s+localDateKey\\s*\\(/],
-  ["single in-flight chat guard", /let\\s+askInProgress\\s*=\\s*false/],
+  ["global local-storage reader", /function\s+readLocal\s*\(/],
+  ["global local-storage writer", /function\s+writeLocal\s*\(/],
+  ["local calendar date helper", /function\s+localDateKey\s*\(/],
+  ["single in-flight chat guard", /let\s+askInProgress\s*=\s*false/],
   ["chat history navigation", /data-dash="history"/],
   ["Stark Lab navigation", /data-dash="starklab"/],
-  ["Stark Lab route", /starklab:\\{/],
-  ["Stark Lab calculation actions", /stark-voltage[\\s\\S]*stark-power[\\s\\S]*stark-speed/],
+  ["Stark Lab route", /starklab:\{/],
+  ["Stark Lab calculation actions", /stark-voltage[\s\S]*stark-power[\s\S]*stark-speed/],
   ["desktop companion limitation notice", /نسخهٔ میزبانی‌شده فعال نیست/]
 ];
 
@@ -25,17 +25,17 @@ for (const [label, pattern] of requiredHtmlContracts) {
   if (!pattern.test(html)) throw new Error(`Missing frontend contract: ${label}`);
 }
 
-if (/const\\s+readLocal\\s*=/.test(html)) {
+if (/const\s+readLocal\s*=/.test(html)) {
   throw new Error("readLocal must remain a shared top-level helper, not a nested shadow.");
 }
 
 const requiredServerContracts = [
-  ["health endpoint", /app\\.get\\("\\/health"/],
-  ["speech transcription endpoint", /app\\.post\\("\\/transcribe"/],
-  ["text-to-speech endpoint", /app\\.post\\("\\/api\\/tts"/],
-  ["image analysis endpoint", /app\\.post\\("\\/api\\/vision-chat"/],
-  ["worksheet endpoint", /app\\.post\\("\\/api\\/worksheet"/],
-  ["chat endpoint", /app\\.post\\(\\["\\/chat"/]
+  ["health endpoint", /app\.get\("\/health"/],
+  ["speech transcription endpoint", /app\.post\("\/transcribe"/],
+  ["text-to-speech endpoint", /app\.post\("\/api\/tts"/],
+  ["image analysis endpoint", /app\.post\("\/api\/vision-chat"/],
+  ["worksheet endpoint", /app\.post\("\/api\/worksheet"/],
+  ["chat endpoint", /app\.post\(\["\/chat"/]
 ];
 
 for (const [label, pattern] of requiredServerContracts) {
