@@ -1215,11 +1215,11 @@ function speakReply(text){lastAssistantReply=String(text||"");if(voiceEnabled)re
 
 function detectLocalAppCommand(raw){
  const value=String(raw||"").normalize("NFKC").toLowerCase();
- const asksToOpen=/(?:\\bopen\\b|\\blaunch\\b|\\bstart\\b|باز\\s*کن|اجرا\\s*کن|راه\\s*اندازی\\s*کن|بازش\\s*کن)/i.test(value);
+ const asksToOpen=/(?:\bopen\b|\blaunch\b|\bstart\b|باز\s*کن|اجرا\s*کن|راه\s*اندازی\s*کن|بازش\s*کن)/i.test(value);
  if(!asksToOpen)return null;
- if(/ماشین\\s*حساب|ماشین‌حساب|calculator|\\bcalc\\b/i.test(value))return "calculator";
- if(/notepad|نوت\\s*پد|دفترچه\\s*یادداشت/i.test(value))return "notepad";
- if(/file\\s*explorer|explorer|اکسپلورر|مدیریت\\s*فایل/i.test(value))return "explorer";
+ if(/ماشین\s*حساب|ماشین‌حساب|calculator|\bcalc\b/i.test(value))return "calculator";
+ if(/notepad|نوت\s*پد|دفترچه\s*یادداشت/i.test(value))return "notepad";
+ if(/file\s*explorer|explorer|اکسپلورر|مدیریت\s*فایل/i.test(value))return "explorer";
  return null;
 }
 const LOCAL_COMPANION_URL="http://127.0.0.1:3210";
