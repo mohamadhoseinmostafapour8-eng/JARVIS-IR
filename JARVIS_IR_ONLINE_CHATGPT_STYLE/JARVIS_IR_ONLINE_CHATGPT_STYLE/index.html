@@ -1144,6 +1144,9 @@ body.reduce-motion #jarvisDashboard *,body.reduce-motion #jarvisDashboard *::bef
 </div>
 <script>
 const $=id=>document.getElementById(id), input=$("input"), list=$("messages"), welcome=$("welcome"), status=$("status"), send=$("send"), mic=$("mic"), voiceToggle=$("voiceToggle"), speechLangSelect=$("speechLangSelect");
+function readLocal(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw);}catch(error){console.warn("JARVIS data read failed",key,error);return fallback;}}
+function writeLocal(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(error){console.warn("JARVIS data save failed",key,error);return false;}}
+function localDateKey(date=new Date()){return [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");}
 status.textContent="● Ready";
 status.title="JARVIS interface loaded.";
 window.addEventListener("error",event=>{status.textContent="● UI error";status.title=event.message||"A JavaScript error occurred on this page.";});
@@ -1353,14 +1356,17 @@ attachmentInput.onchange=async()=>{
  finally{$("attach").disabled=false}
 };
 function readJarvisLocal(key,fallback){try{const raw=localStorage.getItem(key);return raw===null?fallback:JSON.parse(raw);}catch(error){console.warn("JARVIS local data read failed",key,error);return fallback;}}
+let askInProgress=false;
 async function ask(){
  const text=input.value.trim(), attachedImage=selectedImageData, attachedName=selectedImageName;
- if(!text&&!attachedImage)return;
+ if((!text&&!attachedImage)||askInProgress)return;
+ askInProgress=true;
  const userText=attachedImage?(text||"Please describe and analyse this image.")+"\n[Image attached: "+attachedName+"]":text;
  input.value="";add("user",userText);
  if(attachedImage){const preview=document.createElement("img");preview.className="chat-attachment-preview";preview.src=attachedImage;preview.alt="Attached image";list.lastElementChild?.appendChild(preview)}
  send.disabled=true;
- const load=document.createElement("div");load.className="msg ai ai-processing";load.textContent="One moment…";list.appendChild(load);
+ status.textContent="● در حال پردازش";
+ const load=document.createElement("div");load.className="msg ai ai-processing";load.textContent="One moment…";load.setAttribute("role","status");load.setAttribute("aria-live","polite");list.appendChild(load);
  try{
    const normalizedRequest = text.normalize("NFKC");
    const wantsWorksheet = /worksheet|work\s?sheet|english\s+exercise|language\s+practice|کاربرگ|تمرین\s*(?:انگلیسی|زبان)|برگه\s*تمرین/i.test(normalizedRequest);
@@ -1440,7 +1446,7 @@ async function ask(){
      ? "پاسخ‌گویی بیش از حد طول کشید و درخواست متوقف شد. لطفاً دوباره امتحان کن."
      : (e.message || "Could not generate a response. Please try again.");
  }
- finally{send.disabled=false;input.focus()}
+ finally{askInProgress=false;send.disabled=false;input.focus();if(status.textContent==="● در حال پردازش")status.textContent="● Ready";}
 }
 document.querySelectorAll(".suggestion").forEach(b=>b.onclick=()=>{input.value=b.dataset.prompt;ask()});
 $("clearChat").onclick=clearHistory;restoreHistory();
@@ -1610,8 +1616,6 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("/sw.js").catch(
   let page=document.getElementById("dashboardUtilityPage");
  if(!page){page=document.createElement("section");page.id="dashboardUtilityPage";page.setAttribute("aria-live","polite");document.body.appendChild(page);}
 
-  const readLocal=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||"null");return value===null?fallback:value;}catch(error){console.warn("JARVIS data read failed",key,error);return fallback;}};
-  const writeLocal=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(error){console.warn("JARVIS data save failed",key,error);return false;}};
   const savedGames=readLocal("jarvis_game_favorites_v1",[]);
   const favoriteGames=Array.isArray(savedGames)?savedGames:[];
   const savedTasks=readLocal("jarvis_tasks_v1",[]);
@@ -1836,7 +1840,10 @@ function initSettings(){
 
  function commandEscape(value){return String(value).replace(/[&<>"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[char]));}
  function renderCommandCenter(){
-  const tasks=readLocal("jarvis_cmd_tasks_v1",[]),habits=readLocal("jarvis_cmd_habits_v1",[]),today=new Date().toISOString().slice(0,10);
+  const storedTasks=readLocal("jarvis_cmd_tasks_v1",[]),storedHabits=readLocal("jarvis_cmd_habits_v1",[]);
+  const tasks=Array.isArray(storedTasks)?storedTasks.filter(x=>x&&typeof x.text==="string"):[];
+  const habits=Array.isArray(storedHabits)?storedHabits.filter(x=>x&&typeof x.name==="string"):[];
+  const today=localDateKey();
   const taskList=document.getElementById("cmdTaskList");if(taskList)taskList.innerHTML=tasks.length?tasks.map(x=>'<div class="feature-row" style="justify-content:space-between"><label><input type="checkbox" data-cmd-task-toggle="'+x.id+'" '+(x.done?'checked':'')+' style="width:auto;margin-left:8px"><span '+(x.done?'style="text-decoration:line-through;opacity:.6"':'')+'>'+commandEscape(x.text)+'</span></label><button class="feature-btn secondary" data-cmd-task-delete="'+x.id+'" type="button">حذف</button></div>').join(""):'<p class="feature-status">هنوز کاری ثبت نکرده‌ای.</p>';
   const done=tasks.filter(x=>x.done).length,summary=document.getElementById("cmdTaskSummary");if(summary)summary.textContent=done+" از "+tasks.length+" کار انجام شده است.";
   const habitList=document.getElementById("cmdHabitList");if(habitList)habitList.innerHTML=habits.length?habits.map(x=>'<div class="feature-row" style="justify-content:space-between"><label><input type="checkbox" data-cmd-habit-toggle="'+x.id+'" '+(x.days&&x.days[today]?'checked':'')+' style="width:auto;margin-left:8px">'+commandEscape(x.name)+'</label><button class="feature-btn secondary" data-cmd-habit-delete="'+x.id+'" type="button">حذف</button></div>').join(""):'<p class="feature-status">هنوز عادتی اضافه نشده است.</p>';
@@ -1877,7 +1884,7 @@ function initSettings(){
   page.innerHTML='<div class="utility-shell"><div class="utility-top"><div><h1>'+p.title+'</h1><p class="utility-subtitle">'+p.subtitle+'</p></div><button class="utility-back" data-page-action="back">← Dashboard</button></div>'+p.content+'</div>';
   stopTimer();page.dataset.currentPage=kind;page.classList.add("open");setActiveNav(kind);
   if(kind==="games")initGameCenter();if(kind==="study")initStudyExtras();if(kind==="tools")initTools();if(kind==="settings")initSettings();
-  if(kind==="toolkit"){const today=new Date().toISOString().slice(0,10);const week=document.getElementById("tkWeek"),cert=document.getElementById("tkCertDate");if(week&&!week.value)week.value=today;if(cert&&!cert.value)cert.value=today;}
+  if(kind==="toolkit"){const today=localDateKey();const week=document.getElementById("tkWeek"),cert=document.getElementById("tkCertDate");if(week&&!week.value)week.value=today;if(cert&&!cert.value)cert.value=today;}
   if(kind==="settings"){
    const speech=document.getElementById("speechLangSelect"),sel=document.getElementById("utilitySpeechLanguage");
    if(speech&&sel)sel.value=speech.value;
@@ -1924,8 +1931,8 @@ function initSettings(){
   if(e.target.id==="flashcardForm"){e.preventDefault();const front=document.getElementById("flashcardFront")?.value.trim(),back=document.getElementById("flashcardBack")?.value.trim();if(!front||!back)return;jarvisFlashcards.unshift({id:String(Date.now()),front,back,learned:false,revealed:false});writeLocal("jarvis_flashcards_v1",jarvisFlashcards);e.target.reset();renderFlashcards();}
  });
  page.addEventListener("submit",e=>{
-  if(e.target.id==="cmdTaskForm"){e.preventDefault();const input=document.getElementById("cmdTaskInput"),value=input?.value.trim();if(!value)return;const items=readLocal("jarvis_cmd_tasks_v1",[]);items.push({id:String(Date.now()),text:value,done:false});writeLocal("jarvis_cmd_tasks_v1",items);input.value="";renderCommandCenter();}
-  if(e.target.id==="cmdHabitForm"){e.preventDefault();const input=document.getElementById("cmdHabitInput"),value=input?.value.trim();if(!value)return;const items=readLocal("jarvis_cmd_habits_v1",[]);if(!items.some(x=>x.name.toLowerCase()===value.toLowerCase()))items.push({id:String(Date.now()),name:value,days:{}});writeLocal("jarvis_cmd_habits_v1",items);input.value="";renderCommandCenter();}
+  if(e.target.id==="cmdTaskForm"){e.preventDefault();const input=document.getElementById("cmdTaskInput"),value=input?.value.trim();if(!value)return;const saved=readLocal("jarvis_cmd_tasks_v1",[]),items=Array.isArray(saved)?saved:[];items.push({id:String(Date.now()),text:value,done:false});writeLocal("jarvis_cmd_tasks_v1",items);input.value="";renderCommandCenter();}
+  if(e.target.id==="cmdHabitForm"){e.preventDefault();const input=document.getElementById("cmdHabitInput"),value=input?.value.trim();if(!value)return;const saved=readLocal("jarvis_cmd_habits_v1",[]),items=Array.isArray(saved)?saved.filter(x=>x&&typeof x.name==="string"):[];if(!items.some(x=>x.name.toLowerCase()===value.toLowerCase()))items.push({id:String(Date.now()),name:value,days:{}});writeLocal("jarvis_cmd_habits_v1",items);input.value="";renderCommandCenter();}
  });
  page.addEventListener("input",e=>{
   if(e.target.id==="cmdQuickNote"){writeLocal("jarvis_cmd_note_v1",e.target.value);const s=document.getElementById("cmdNoteStatus");if(s)s.textContent="ذخیره شد.";}
@@ -1935,10 +1942,10 @@ function initSettings(){
   if(cmdAction==="pick"){const choices=(document.getElementById("cmdChoices")?.value||"").split(/[,،؛\\n]+/).map(x=>x.trim()).filter(Boolean);const out=document.getElementById("cmdPickResult");if(out)out.textContent=choices.length>1?"🎲 انتخاب JARVIS: "+choices[Math.floor(Math.random()*choices.length)]: "حداقل دو گزینه وارد کن.";return;}
   if(cmdAction==="save-goal"){const value=document.getElementById("cmdGoalInput")?.value.trim()||"";writeLocal("jarvis_cmd_goal_v1",value);const s=document.getElementById("cmdGoalStatus");if(s)s.textContent=value?"هدف امروز ذخیره شد.":"اول یک هدف بنویس.";return;}
   if(cmdAction==="refresh"){renderCommandCenter();return;}
-  const cmdTaskToggle=e.target.closest("[data-cmd-task-toggle]");if(cmdTaskToggle){const items=readLocal("jarvis_cmd_tasks_v1",[]),item=items.find(x=>x.id===cmdTaskToggle.dataset.cmdTaskToggle);if(item)item.done=!item.done;writeLocal("jarvis_cmd_tasks_v1",items);renderCommandCenter();return;}
-  const cmdTaskDel=e.target.closest("[data-cmd-task-delete]");if(cmdTaskDel){writeLocal("jarvis_cmd_tasks_v1",readLocal("jarvis_cmd_tasks_v1",[]).filter(x=>x.id!==cmdTaskDel.dataset.cmdTaskDelete));renderCommandCenter();return;}
-  const cmdHabit=e.target.closest("[data-cmd-habit-toggle]");if(cmdHabit){const items=readLocal("jarvis_cmd_habits_v1",[]),item=items.find(x=>x.id===cmdHabit.dataset.cmdHabitToggle),today=new Date().toISOString().slice(0,10);if(item){item.days=item.days||{};item.days[today]=!item.days[today];}writeLocal("jarvis_cmd_habits_v1",items);renderCommandCenter();return;}
-  const cmdHabitDel=e.target.closest("[data-cmd-habit-delete]");if(cmdHabitDel){writeLocal("jarvis_cmd_habits_v1",readLocal("jarvis_cmd_habits_v1",[]).filter(x=>x.id!==cmdHabitDel.dataset.cmdHabitDelete));renderCommandCenter();return;}
+  const cmdTaskToggle=e.target.closest("[data-cmd-task-toggle]");if(cmdTaskToggle){const saved=readLocal("jarvis_cmd_tasks_v1",[]),items=Array.isArray(saved)?saved:[],item=items.find(x=>x&&x.id===cmdTaskToggle.dataset.cmdTaskToggle);if(item)item.done=!item.done;writeLocal("jarvis_cmd_tasks_v1",items);renderCommandCenter();return;}
+  const cmdTaskDel=e.target.closest("[data-cmd-task-delete]");if(cmdTaskDel){const saved=readLocal("jarvis_cmd_tasks_v1",[]);writeLocal("jarvis_cmd_tasks_v1",(Array.isArray(saved)?saved:[]).filter(x=>x&&x.id!==cmdTaskDel.dataset.cmdTaskDelete));renderCommandCenter();return;}
+  const cmdHabit=e.target.closest("[data-cmd-habit-toggle]");if(cmdHabit){const saved=readLocal("jarvis_cmd_habits_v1",[]),items=Array.isArray(saved)?saved:[],item=items.find(x=>x&&x.id===cmdHabit.dataset.cmdHabitToggle),today=localDateKey();if(item){item.days=item.days||{};item.days[today]=!item.days[today];}writeLocal("jarvis_cmd_habits_v1",items);renderCommandCenter();return;}
+  const cmdHabitDel=e.target.closest("[data-cmd-habit-delete]");if(cmdHabitDel){const saved=readLocal("jarvis_cmd_habits_v1",[]);writeLocal("jarvis_cmd_habits_v1",(Array.isArray(saved)?saved:[]).filter(x=>x&&x.id!==cmdHabitDel.dataset.cmdHabitDelete));renderCommandCenter();return;}
   const favoriteFilter=e.target.closest("#gameFavoritesOnly");
   if(favoriteFilter){const active=favoriteFilter.getAttribute("aria-pressed")!=="true";favoriteFilter.setAttribute("aria-pressed",String(active));favoriteFilter.textContent=active?"★ نمایش علاقه‌مندی‌ها":"☆ همهٔ بازی‌ها";filterGames();return;}
   const fav=e.target.closest("[data-game-favorite]");
