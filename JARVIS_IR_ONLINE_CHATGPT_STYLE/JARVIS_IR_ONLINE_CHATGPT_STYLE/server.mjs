@@ -239,7 +239,7 @@ app.post("/api/tts", async (req, res) => {
   const locale = language === "fa" ? "fa-IR" : "en-US";
   const ratePercent = Math.round((rate - 1) * 100);
   const rateText = (ratePercent > 0 ? "+" : "") + ratePercent + "%";
-  const ssml = "<speak version=\\"1.0\\" xml:lang=\\"" + locale + "\\"><voice name=\\"" + voice + "\\" xml:lang=\\"" + locale + "\\"><prosody rate=\\"" + rateText + "\\">" + escapeSsmlText(text) + "</prosody></voice></speak>";
+  const ssml = "<speak version=\"1.0\" xml:lang=\"" + locale + "\"><voice name=\"" + voice + "\" xml:lang=\"" + locale + "\"><prosody rate=\"" + rateText + "\">" + escapeSsmlText(text) + "</prosody></voice></speak>";
 
   try {
     const response = await fetch("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1", {
