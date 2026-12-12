@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "check": "node scripts/check-inline-js.mjs"
+    "check": "node scripts/check-inline-js.mjs && node --check server.mjs && node --check windows-companion/server.mjs"
   },
   "dependencies": {
     "express": "^5.1.0"
