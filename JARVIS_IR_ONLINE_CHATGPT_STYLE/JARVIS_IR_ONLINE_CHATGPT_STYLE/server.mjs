@@ -18,6 +18,9 @@ const OWNER_CODE = process.env.JARVIS_OWNER_CODE;
 const GROQ_STT_MODEL = process.env.GROQ_STT_MODEL || "whisper-large-v3";
 const AZURE_SPEECH_KEY = process.env.AZURE_SPEECH_KEY;
 const AZURE_SPEECH_REGION = process.env.AZURE_SPEECH_REGION;
+const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
+const ELEVENLABS_VOICE_ID = process.env.ELEVENLABS_VOICE_ID;
+const ELEVENLABS_MODEL = process.env.ELEVENLABS_MODEL || "eleven_v3";
 const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 
 const instructions = `You are JARVIS, a helpful general-purpose AI assistant.
@@ -94,6 +97,9 @@ app.get("/health", (_req, res) => {
     provider: "Groq",
     speechToTextConfigured: Boolean(GROQ_API_KEY),
     azureTtsConfigured: Boolean(AZURE_SPEECH_KEY && AZURE_SPEECH_REGION),
+    elevenLabsTtsConfigured: Boolean(ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID),
+    cloudTtsConfigured: Boolean((ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID) || (AZURE_SPEECH_KEY && AZURE_SPEECH_REGION)),
+    ttsProvider: ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID ? "ElevenLabs" : (AZURE_SPEECH_KEY && AZURE_SPEECH_REGION ? "Azure Speech" : "Browser"),
     model: MODEL,
     visionModel: VISION_MODEL,
     uptimeSeconds: Math.floor(process.uptime()),
@@ -106,7 +112,7 @@ app.get("/health", (_req, res) => {
       worksheetBuilder: true,
       speechToText: Boolean(GROQ_API_KEY),
       textToSpeech: true,
-      cloudTextToSpeech: Boolean(AZURE_SPEECH_KEY && AZURE_SPEECH_REGION)
+      cloudTextToSpeech: Boolean((ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID) || (AZURE_SPEECH_KEY && AZURE_SPEECH_REGION))
     }
   });
 });
@@ -163,25 +169,77 @@ function escapeSsmlText(value) {
 }
 
 app.post("/api/tts", async (req, res) => {
-  if (!AZURE_SPEECH_KEY || !AZURE_SPEECH_REGION) return res.status(503).json({ ok: false, code: "TTS_NOT_CONFIGURED", error: "صدای ابری فارسی هنوز پیکربندی نشده است. صدای فارسی نصب‌شده روی دستگاهت را امتحان کن." });
-
   const text = typeof req.body?.text === "string" ? req.body.text.trim() : "";
   const language = req.body?.language === "en" ? "en" : "fa";
   const rateValue = Number(req.body?.rate);
   const rate = Number.isFinite(rateValue) ? Math.min(1.3, Math.max(0.75, rateValue)) : 1;
+
+  if (!text || text.length > 2200) return res.status(400).json({ ok: false, error: "متن گفتار باید بین ۱ تا ۲۲۰۰ نویسه باشد." });
+
+  // Prefer ElevenLabs when configured; API credentials remain on the server.
+  if (ELEVENLABS_API_KEY && ELEVENLABS_VOICE_ID) {
+    try {
+      const endpoint = "https://api.elevenlabs.io/v1/text-to-speech/" +
+        encodeURIComponent(ELEVENLABS_VOICE_ID) +
+        "?output_format=mp3_22050_32&enable_logging=false";
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "xi-api-key": ELEVENLABS_API_KEY,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg"
+        },
+        body: JSON.stringify({
+          text,
+          model_id: ELEVENLABS_MODEL,
+          language_code: language
+        }),
+        signal: AbortSignal.timeout(45000)
+      });
+
+      if (!response.ok) {
+        console.error("ElevenLabs TTS failed:", response.status);
+        const message = response.status === 401 || response.status === 403
+          ? "کلید ElevenLabs معتبر نیست یا دسترسی API ندارد."
+          : response.status === 429
+            ? "سهمیهٔ صداسازی ElevenLabs فعلاً تمام شده است."
+            : "ElevenLabs نتوانست متن را بخواند؛ شناسهٔ صدا و مدل را بررسی کن.";
+        return res.status(response.status === 429 ? 429 : 502).json({ ok: false, error: message });
+      }
+
+      const audio = Buffer.from(await response.arrayBuffer());
+      if (!audio.length) return res.status(502).json({ ok: false, error: "صدای خالی از ElevenLabs دریافت شد." });
+      res.set({
+        "Content-Type": "audio/mpeg",
+        "Content-Length": String(audio.length),
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff"
+      });
+      return res.end(audio);
+    } catch (error) {
+      return sendApiError(res, error, "ارتباط سرور با ElevenLabs برقرار نشد.");
+    }
+  }
+
+  if (!AZURE_SPEECH_KEY || !AZURE_SPEECH_REGION) {
+    return res.status(503).json({
+      ok: false,
+      code: "TTS_NOT_CONFIGURED",
+      error: "صدای ابری فارسی تنظیم نشده است. در Render کلید و شناسهٔ صدای ElevenLabs را اضافه کن؛ یا صدای فارسی را روی ویندوز نصب کن."
+    });
+  }
+
   const allowedPersianVoices = ["fa-IR-DilaraNeural", "fa-IR-FaridNeural"];
   const voice = language === "fa"
     ? (allowedPersianVoices.includes(req.body?.voice) ? req.body.voice : "fa-IR-DilaraNeural")
     : "en-US-AvaNeural";
   const region = String(AZURE_SPEECH_REGION).trim().toLowerCase();
-
-  if (!text || text.length > 2200) return res.status(400).json({ ok: false, error: "متن گفتار باید بین ۱ تا ۲۲۰۰ نویسه باشد." });
   if (!/^[a-z0-9-]{2,40}$/.test(region)) return res.status(503).json({ ok: false, error: "منطقهٔ سرویس Azure Speech در Render معتبر نیست." });
 
   const locale = language === "fa" ? "fa-IR" : "en-US";
   const ratePercent = Math.round((rate - 1) * 100);
   const rateText = (ratePercent > 0 ? "+" : "") + ratePercent + "%";
-  const ssml = "<speak version=\"1.0\" xml:lang=\"" + locale + "\"><voice name=\"" + voice + "\" xml:lang=\"" + locale + "\"><prosody rate=\"" + rateText + "\">" + escapeSsmlText(text) + "</prosody></voice></speak>";
+  const ssml = "<speak version=\\"1.0\\" xml:lang=\\"" + locale + "\\"><voice name=\\"" + voice + "\\" xml:lang=\\"" + locale + "\\"><prosody rate=\\"" + rateText + "\\">" + escapeSsmlText(text) + "</prosody></voice></speak>";
 
   try {
     const response = await fetch("https://" + region + ".tts.speech.microsoft.com/cognitiveservices/v1", {
